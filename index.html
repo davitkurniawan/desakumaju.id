@@ -384,10 +384,65 @@
         position: fixed;
         left: 50%;
         top: 50%;
-        width: 1280px;
+        width: 720px;
         height: 800px;
-        transform: translate(-50%, -50%) scale(var(--stage-scale, 0.3));
+        transform: translate(-50%, -50%) scale(var(--stage-scale, 0.54));
         transform-origin: center center;
+      }
+
+      .stage.expanded .glass-circle {
+        width: 165px;
+        padding: 1rem;
+      }
+
+      .stage.expanded .title {
+        font-size: 1.3rem;
+      }
+
+      .left-branches {
+        right: 65%;
+        gap: 10px;
+      }
+
+      .branches {
+        left: 65%;
+        gap: 12px;
+      }
+
+      .branch-node {
+        padding: 9px 14px;
+        font-size: 0.85rem;
+      }
+
+      .stage.has-sub .glass-circle {
+        left: 18px;
+        top: 20px;
+        width: 94px;
+        padding: 0.4rem;
+      }
+
+      .stage.has-sub .title {
+        font-size: 0.68rem;
+      }
+
+      .stage.has-sub .branches {
+        left: 22%;
+      }
+
+      .stage.has-sub .right-node.active {
+        width: 175px;
+        padding: 1rem;
+        font-size: 1rem;
+      }
+
+      .stage.has-sub .sub-branches {
+        left: 41%;
+        gap: 10px;
+      }
+
+      .sub-node {
+        padding: 9px 16px;
+        font-size: 0.86rem;
       }
     }
   </style>
@@ -510,7 +565,7 @@
 
     function updateStageScale() {
       if (window.innerWidth < 1024) {
-        currentScale = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+        currentScale = Math.min(window.innerWidth / 720, window.innerHeight / 800);
         stage.style.setProperty('--stage-scale', String(currentScale));
       } else {
         currentScale = 1;
