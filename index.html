@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>desakumaju</title>
@@ -22,7 +22,7 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      touch-action: manipulation pinch-zoom;
     }
 
     body {
@@ -356,6 +356,7 @@
         overflow-x: hidden;
         height: auto;
         min-height: 100dvh;
+        touch-action: pan-x pan-y pinch-zoom;
       }
 
       body {
@@ -369,68 +370,98 @@
       }
 
       .stage.expanded {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: max(28px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
-        gap: 32px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+          "root root"
+          "left right"
+          "sub sub";
+        align-content: center;
+        justify-items: center;
+        padding: max(18px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+        column-gap: 10px;
+        row-gap: 24px;
       }
 
       .glass-circle {
-        width: min(280px, 72vw);
+        width: min(260px, 68vw);
         padding: 1rem;
       }
 
       .stage.expanded .glass-circle,
       .stage.has-sub .glass-circle {
+        grid-area: root;
         position: relative;
         left: auto;
         top: auto;
         transform: none;
-        width: min(160px, 42vw);
+        width: min(124px, 32vw);
         flex-shrink: 0;
       }
 
       .stage.expanded .title,
       .stage.has-sub .title {
-        font-size: clamp(1.15rem, 4.8vw, 1.5rem);
+        font-size: clamp(0.95rem, 4vw, 1.25rem);
       }
 
-      .stage.expanded .branches,
-      .stage.has-sub .branches,
       .stage.expanded .left-branches,
       .stage.has-sub .left-branches {
+        grid-area: left;
         position: relative;
         left: auto;
         right: auto;
         top: auto;
         transform: none;
         width: 100%;
-        max-width: 420px;
-        align-items: center;
-        gap: 10px;
+        align-items: stretch;
+        align-self: start;
+        gap: 8px;
+      }
+
+      .stage.expanded .branches,
+      .stage.has-sub .branches {
+        grid-area: right;
+        position: relative;
+        left: auto;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        align-items: stretch;
+        align-self: start;
+        gap: 8px;
       }
 
       .branch-node,
       .stage.has-sub .left-node,
       .stage.has-sub .branches .branch-node {
         width: 100%;
-        justify-content: center;
+        justify-content: flex-start;
         white-space: normal;
-        text-align: center;
-        padding: 11px 16px;
-        font-size: clamp(0.84rem, 3.6vw, 0.95rem);
+        text-align: left;
+        padding: 8px 10px;
+        gap: 6px;
+        font-size: clamp(0.72rem, 2.9vw, 0.85rem);
+        line-height: 1.25;
+      }
+
+      .branch-num {
+        font-size: 0.68rem;
+        flex-shrink: 0;
       }
 
       .stage.has-sub .sub-branches {
+        grid-area: sub;
         position: relative;
         left: auto;
         top: auto;
         transform: none;
         width: 100%;
         max-width: 420px;
-        align-items: center;
-        gap: 8px;
+        align-items: stretch;
+        gap: 7px;
+        margin-top: 4px;
       }
 
       .sub-node,
@@ -439,8 +470,8 @@
         justify-content: center;
         white-space: normal;
         text-align: center;
-        padding: 9px 14px;
-        font-size: clamp(0.8rem, 3.4vw, 0.88rem);
+        padding: 8px 12px;
+        font-size: clamp(0.76rem, 3.1vw, 0.86rem);
       }
     }
   </style>
