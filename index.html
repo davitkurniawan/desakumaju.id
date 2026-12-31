@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>desakumaju</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      height: 100dvh;
+      width: 100vw;
+      position: relative;
+      background: #0f172a;
+      background-image:
+        radial-gradient(circle at 22% 28%, rgba(56, 189, 248, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 78% 72%, rgba(167, 139, 250, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 52% 48%, rgba(45, 212, 191, 0.24) 0%, transparent 55%),
+        linear-gradient(135deg, #0b1120 0%, #172554 50%, #1e1b4b 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Faint Lampung Map Backdrop */
+    .lampung-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.075;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0.25) 70%, transparent 92%);
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0.25) 70%, transparent 92%);
+    }
+
+    .lampung-bg svg {
+      width: min(760px, 84vw);
+      height: min(680px, 88vh);
+      overflow: visible;
+    }
+
+    .lampung-map-shape {
+      fill: rgba(186, 230, 253, 0.22);
+      stroke: rgba(224, 242, 254, 0.65);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+
+    /* SVG connector layer */
+    .tree-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .connector-path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.36);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.13s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.1s ease;
+    }
+
+    .connector-dot {
+      fill: #bae6fd;
+      opacity: 0;
+      filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.75));
+      transition: opacity 0.2s ease;
+    }
+
+    .connector-dot.visible {
+      opacity: 1;
+      animation: dotGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes dotGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.65));
+      }
+      50% {
+        filter: drop-shadow(0 0 9px rgba(125, 211, 252, 0.95));
+      }
+    }
+
+    .traveler-dot {
+      fill: #e0f2fe;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 12px rgba(45, 212, 191, 0.65));
+      opacity: 0;
+    }
+
+    /* Root Glassmorphism Circle */
+    .glass-circle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(380px, 76vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 18px 48px rgba(2, 6, 23, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      cursor: pointer;
+      z-index: 4;
+      transition:
+        left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .glass-circle:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .stage.expanded .glass-circle {
+      left: 50%;
+      width: min(230px, 24vw);
+    }
+
+    .stage.has-sub .glass-circle {
+      left: 28%;
+      width: min(175px, 19vw);
+    }
+
+    .title {
+      font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 16px rgba(15, 23, 42, 0.25);
+      user-select: none;
+      transition: font-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.expanded .title {
+      font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+    }
+
+    .stage.has-sub .title {
+      font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+    }
+
+    /* Left Branch Nodes */
+    .left-branches {
+      position: absolute;
+      right: 64%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+      z-index: 3;
+      pointer-events: none;
+      transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.has-sub .left-branches {
+      right: auto;
+      left: 20px;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .stage.expanded .left-branches {
+      pointer-events: auto;
+    }
+
+    .left-node {
+      transform: translateX(14px) scale(0.96);
+    }
+
+    .stage.has-sub .left-node {
+      padding: 10px 16px;
+      font-size: 0.86rem;
+    }
+
+    /* Level 1 Right Branch Nodes */
+    .branches {
+      position: absolute;
+      left: 64%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 3;
+      pointer-events: none;
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.has-sub .branches {
+      left: 39%;
+      gap: 13px;
+    }
+
+    .stage.has-sub .branches .branch-node {
+      padding: 10px 18px;
+      font-size: 0.88rem;
+    }
+
+    .stage.expanded .branches {
+      pointer-events: auto;
+    }
+
+    .branch-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 10px 30px rgba(2, 6, 23, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-align: left;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateX(-14px) scale(0.96);
+      transition:
+        opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.18s ease,
+        border-color 0.18s ease;
+    }
+
+    .branch-node:hover,
+    .branch-node.active {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .branch-num {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(186, 230, 253, 0.85);
+    }
+
+    .branch-node.visible {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    /* Level 2 Sub-Branches */
+    .sub-branches {
+      position: absolute;
+      left: 67%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .sub-branches.compact {
+      gap: 8px;
+    }
+
+    .sub-branches.compact .sub-node {
+      padding: 7px 18px;
+      font-size: 0.84rem;
+    }
+
+    .stage.has-sub .sub-branches {
+      pointer-events: auto;
+    }
+
+    .sub-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        0 8px 24px rgba(2, 6, 23, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-14px) scale(0.96);
+      transition:
+        opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.18s ease,
+        border-color 0.18s ease;
+    }
+
+    .sub-node:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .sub-node.visible {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    /* Adaptive Mobile Layout (any phone size: 320px to 860px) */
+    @media (max-width: 860px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100dvh;
+      }
+
+      body {
+        min-height: 100dvh;
+        height: auto;
+      }
+
+      .stage {
+        min-height: 100dvh;
+        height: auto;
+      }
+
+      .stage.expanded {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: max(28px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+        gap: 32px;
+      }
+
+      .glass-circle {
+        width: min(280px, 72vw);
+        padding: 1rem;
+      }
+
+      .stage.expanded .glass-circle,
+      .stage.has-sub .glass-circle {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        width: min(160px, 42vw);
+        flex-shrink: 0;
+      }
+
+      .stage.expanded .title,
+      .stage.has-sub .title {
+        font-size: clamp(1.15rem, 4.8vw, 1.5rem);
+      }
+
+      .stage.expanded .branches,
+      .stage.has-sub .branches,
+      .stage.expanded .left-branches,
+      .stage.has-sub .left-branches {
+        position: relative;
+        left: auto;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        max-width: 420px;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .branch-node,
+      .stage.has-sub .left-node,
+      .stage.has-sub .branches .branch-node {
+        width: 100%;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        padding: 11px 16px;
+        font-size: clamp(0.84rem, 3.6vw, 0.95rem);
+      }
+
+      .stage.has-sub .sub-branches {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        max-width: 420px;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sub-node,
+      .sub-branches.compact .sub-node {
+        width: 100%;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        padding: 9px 14px;
+        font-size: clamp(0.8rem, 3.4vw, 0.88rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="lampung-bg" aria-hidden="true">
+      <svg viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="lampung-map-shape" d="M 126.4 339.7 L 126.4 339.7 L 139.4 341.3 L 150.6 354.0 L 150.6 373.8 L 170.2 365.0 L 176.1 370.0 L 176.2 370.0 L 194.1 370.2 L 194.3 370.2 L 205.4 367.1 L 219.6 375.2 L 233.4 375.1 L 242.0 358.9 L 275.3 364.7 L 275.6 364.8 L 286.1 355.7 L 286.5 355.3 L 286.1 347.1 L 285.8 347.0 L 279.7 343.1 L 279.6 342.4 L 273.5 330.7 L 270.9 297.8 L 281.7 288.0 L 275.8 262.4 L 281.0 235.3 L 314.1 199.9 L 356.8 181.4 L 372.0 186.5 L 394.0 186.7 L 395.0 186.6 L 409.1 189.6 L 416.8 183.7 L 459.0 164.0 L 471.7 164.8 L 486.1 149.7 L 486.1 149.7 L 499.9 116.1 L 505.8 113.7 L 517.0 91.5 L 524.7 85.8 L 537.2 90.2 L 549.7 71.0 L 547.3 59.5 L 563.4 40.0 L 567.2 58.2 L 584.4 53.4 L 589.3 67.5 L 601.7 66.0 L 611.6 79.8 L 638.8 99.6 L 650.7 140.6 L 665.7 143.6 L 674.4 156.1 L 688.2 148.9 L 690.1 149.5 L 695.8 158.5 L 696.2 159.1 L 698.2 162.7 L 697.1 204.9 L 708.5 221.7 L 719.6 246.9 L 721.3 268.7 L 715.7 282.8 L 723.8 297.8 L 714.4 311.7 L 708.8 334.0 L 711.8 362.0 L 721.2 379.7 L 710.7 392.3 L 707.7 419.1 L 709.9 469.8 L 697.7 491.2 L 698.3 563.5 L 694.9 588.2 L 689.2 599.3 L 689.8 617.9 L 685.0 632.0 L 667.2 637.4 L 637.4 630.0 L 631.1 622.3 L 632.8 605.2 L 623.0 592.0 L 582.5 571.8 L 571.3 551.0 L 550.2 522.1 L 538.5 529.1 L 542.6 542.0 L 536.8 562.2 L 525.8 558.8 L 518.2 584.6 L 522.7 595.2 L 512.5 606.8 L 520.2 622.7 L 509.8 624.3 L 464.6 597.7 L 448.1 592.4 L 419.4 571.3 L 405.7 566.8 L 387.0 543.6 L 355.2 536.4 L 336.8 549.0 L 348.3 567.9 L 367.4 590.0 L 369.3 606.9 L 387.1 634.2 L 383.1 642.7 L 390.5 659.1 L 354.4 660.0 L 345.8 639.9 L 315.3 611.6 L 304.0 595.1 L 272.5 576.8 L 277.6 567.8 L 271.9 557.9 L 235.3 530.6 L 222.0 525.0 L 188.3 487.3 L 187.5 471.9 L 162.1 455.0 L 169.9 444.6 L 163.1 432.6 L 150.6 427.8 L 142.6 415.2 L 124.3 404.9 L 108.9 387.8 L 92.1 383.9 L 76.2 375.0 L 77.6 366.9 L 93.7 357.5 L 94.4 357.2 L 109.8 341.3 L 117.6 339.8 L 124.9 341.5 L 125.9 340.2 L 126.4 339.7 Z" />
+      </svg>
+    </div>
+
+    <svg class="tree-lines" id="treeSvg" aria-hidden="true"></svg>
+
+    <button class="glass-circle" id="rootCircle" type="button" aria-expanded="false" aria-label="desakumaju">
+      <h1 class="title">desakumaju</h1>
+    </button>
+
+    <div class="left-branches" id="leftBranches" aria-hidden="true">
+      <button class="branch-node left-node" type="button"><span class="branch-num">1.</span>Hilirisasi</button>
+      <button class="branch-node left-node" type="button"><span class="branch-num">2.</span>Desa Ekspor</button>
+      <button class="branch-node left-node" type="button"><span class="branch-num">3.</span>Desa Wisata Budaya</button>
+      <button class="branch-node left-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
+      <button class="branch-node left-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
+    </div>
+
+    <div class="branches" id="branches" aria-hidden="true">
+      <button class="branch-node right-node" type="button" data-sub="layanan-dasar" aria-expanded="false"><span class="branch-num">1.</span>Layanan Dasar</button>
+      <button class="branch-node right-node" type="button" data-sub="sosial" aria-expanded="false"><span class="branch-num">2.</span>Sosial</button>
+      <button class="branch-node right-node" type="button" data-sub="ekonomi" aria-expanded="false"><span class="branch-num">3.</span>Ekonomi</button>
+      <button class="branch-node right-node" type="button" data-sub="lingkungan" aria-expanded="false"><span class="branch-num">4.</span>Lingkungan</button>
+      <button class="branch-node right-node" type="button" data-sub="aksesibilitas" aria-expanded="false"><span class="branch-num">5.</span>Aksesibilitas</button>
+      <button class="branch-node right-node" type="button" data-sub="tata-kelola" aria-expanded="false"><span class="branch-num">6.</span>Tata Kelola Pemerintahan Desa</button>
+    </div>
+
+    <div class="sub-branches" id="subBranches" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    const SUB_ITEMS = {
+      'layanan-dasar': [
+        'Pendidikan',
+        'Kesehatan',
+        'Ketersediaan Air',
+        'Permukiman'
+      ],
+      'sosial': [
+        'Sosial - Budaya',
+        'Penanganan Konflik',
+        'Perpustakaan Desa',
+        'Ruang Terbuka Publik',
+        'Gotong Royong',
+        'Keamanan',
+        'Olah Raga'
+      ],
+      'ekonomi': [
+        'Keberagaman Aktivitas Ekonomi',
+        'Produk Unggulan Desa',
+        'Kerjasama Desa',
+        'Warung - Kedai - Rumah Makan',
+        'Pertokoan',
+        'Penginapan',
+        'Produksi Desa',
+        'UMKM Desa',
+        'Layanan Pos - Logistik',
+        'Lembaga Ekonomi Desa',
+        'Layanan Keuangan Desa'
+      ],
+      'lingkungan': [
+        'Pengelolaan Lingkungan',
+        'Kearifan Lingkungan',
+        'Pengelolaan Sampah',
+        'Penanggulangan Bencana'
+      ],
+      'aksesibilitas': [
+        'Kondisi Akses Jalan',
+        'Kondisi Jalan Desa',
+        'Penerangan Jalan Desa',
+        'Layanan Telekomunikasi',
+        'Akses Listrik',
+        'Angkutan Desa'
+      ],
+      'tata-kelola': [
+        'Kelembagaan dan Pelayanan Desa',
+        'Layanan Administrasi Desa',
+        'Peraturan Kewenangan Desa',
+        'SPBE Desa',
+        'Tata Kelola Data Desa',
+        'Integrasi Data Desa, Kecamatan, Kabupaten, Provinsi'
+      ]
+    };
+
+    const stage = document.getElementById('stage');
+    const rootCircle = document.getElementById('rootCircle');
+    const leftBranches = document.getElementById('leftBranches');
+    const leftNodes = Array.from(document.querySelectorAll('.left-node'));
+    const branches = document.getElementById('branches');
+    const branchNodes = Array.from(document.querySelectorAll('.right-node'));
+    const subBranches = document.getElementById('subBranches');
+    const svg = document.getElementById('treeSvg');
+
+    let isExpanded = false;
+    let activeSubKey = null;
+    let rafId = null;
+    let timers = [];
+
+    let leftLinks = [];
+    let level1Links = [];
+    let level2Links = [];
+
+    function clearTimers() {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    }
+
+    function isMobileView() {
+      return window.innerWidth <= 860;
+    }
+
+    function computeCurveD(startX, startY, endX, endY) {
+      if (isMobileView()) {
+        const midY = (startY + endY) / 2;
+        return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
+      }
+      const midX = (startX + endX) / 2;
+      return `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+    }
+
+    function buildLinkPair() {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', 'connector-path');
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', '3.5');
+      dot.setAttribute('class', 'connector-dot');
+      const traveler = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      traveler.setAttribute('r', '4.2');
+      traveler.setAttribute('class', 'traveler-dot');
+      svg.appendChild(path);
+      svg.appendChild(dot);
+      svg.appendChild(traveler);
+      return { path, dot, traveler, revealed: false };
+    }
+
+    function updatePositions() {
+      if (!isExpanded) return;
+      const stageRect = stage.getBoundingClientRect();
+      const rootRect = rootCircle.getBoundingClientRect();
+      const mobile = isMobileView();
+
+      const leftStartX = mobile
+        ? rootRect.left + rootRect.width / 2 - stageRect.left
+        : rootRect.left - stageRect.left;
+      const leftStartY = mobile
+        ? rootRect.bottom - stageRect.top
+        : rootRect.top + rootRect.height / 2 - stageRect.top;
+
+      leftNodes.forEach((node, idx) => {
+        const link = leftLinks[idx];
+        if (!link) return;
+        const nodeRect = node.getBoundingClientRect();
+        const endX = mobile
+          ? nodeRect.left + nodeRect.width / 2 - stageRect.left
+          : nodeRect.right - stageRect.left;
+        const endY = mobile
+          ? nodeRect.top - stageRect.top
+          : nodeRect.top + nodeRect.height / 2 - stageRect.top;
+        const d = computeCurveD(leftStartX, leftStartY, endX, endY);
+        link.path.setAttribute('d', d);
+        link.dot.setAttribute('cx', endX);
+        link.dot.setAttribute('cy', endY);
+
+        if (!link.revealed) {
+          const len = link.path.getTotalLength();
+          link.path.style.strokeDasharray = len;
+          link.path.style.strokeDashoffset = len;
+        } else {
+          link.path.style.strokeDasharray = 'none';
+          link.path.style.strokeDashoffset = '0';
+        }
+      });
+
+      const startX = mobile
+        ? rootRect.left + rootRect.width / 2 - stageRect.left
+        : rootRect.right - stageRect.left;
+      const startY = mobile
+        ? rootRect.bottom - stageRect.top
+        : rootRect.top + rootRect.height / 2 - stageRect.top;
+
+      branchNodes.forEach((node, idx) => {
+        const link = level1Links[idx];
+        if (!link) return;
+        const nodeRect = node.getBoundingClientRect();
+        const endX = mobile
+          ? nodeRect.left + nodeRect.width / 2 - stageRect.left
+          : nodeRect.left - stageRect.left;
+        const endY = mobile
+          ? nodeRect.top - stageRect.top
+          : nodeRect.top + nodeRect.height / 2 - stageRect.top;
+        const d = computeCurveD(startX, startY, endX, endY);
+        link.path.setAttribute('d', d);
+        link.dot.setAttribute('cx', endX);
+        link.dot.setAttribute('cy', endY);
+
+        if (!link.revealed) {
+          const len = link.path.getTotalLength();
+          link.path.style.strokeDasharray = len;
+          link.path.style.strokeDashoffset = len;
+        } else {
+          link.path.style.strokeDasharray = 'none';
+          link.path.style.strokeDashoffset = '0';
+        }
+      });
+
+      if (activeSubKey) {
+        const activeParent = document.querySelector(`.branch-node[data-sub="${activeSubKey}"]`);
+        const subNodes = Array.from(subBranches.querySelectorAll('.sub-node'));
+        if (activeParent && subNodes.length) {
+          const pRect = activeParent.getBoundingClientRect();
+          const pStartX = mobile
+            ? pRect.left + pRect.width / 2 - stageRect.left
+            : pRect.right - stageRect.left;
+          const pStartY = mobile
+            ? pRect.bottom - stageRect.top
+            : pRect.top + pRect.height / 2 - stageRect.top;
+
+          subNodes.forEach((sub, idx) => {
+            const link = level2Links[idx];
+            if (!link) return;
+            const sRect = sub.getBoundingClientRect();
+            const sEndX = mobile
+              ? sRect.left + sRect.width / 2 - stageRect.left
+              : sRect.left - stageRect.left;
+            const sEndY = mobile
+              ? sRect.top - stageRect.top
+              : sRect.top + sRect.height / 2 - stageRect.top;
+            const d = computeCurveD(pStartX, pStartY, sEndX, sEndY);
+            link.path.setAttribute('d', d);
+            link.dot.setAttribute('cx', sEndX);
+            link.dot.setAttribute('cy', sEndY);
+
+            if (!link.revealed) {
+              const len = link.path.getTotalLength();
+              link.path.style.strokeDasharray = len;
+              link.path.style.strokeDashoffset = len;
+            } else {
+              link.path.style.strokeDasharray = 'none';
+              link.path.style.strokeDashoffset = '0';
+            }
+          });
+        }
+      }
+    }
+
+    function animateSync(durationMs = 2000) {
+      const start = performance.now();
+      function tick(now) {
+        updatePositions();
+        if (now - start < durationMs) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function animateTraveler(link, duration = 130) {
+      if (!link || !link.traveler) return;
+      const start = performance.now();
+      link.traveler.style.opacity = '1';
+
+      function step(now) {
+        const raw = Math.min((now - start) / duration, 1);
+        // Ease-out cubic to match CSS cubic-bezier
+        const t = 1 - Math.pow(1 - raw, 3);
+        const len = link.path.getTotalLength();
+        if (len > 0) {
+          const pt = link.path.getPointAtLength(t * len);
+          link.traveler.setAttribute('cx', pt.x);
+          link.traveler.setAttribute('cy', pt.y);
+        }
+        if (raw < 1) {
+          requestAnimationFrame(step);
+        } else {
+          link.traveler.style.opacity = '0';
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function revealSequentially(nodes, links, initialDelay = 80, stepMs = 100) {
+      nodes.forEach((node, idx) => {
+        const link = links[idx];
+        const lineStart = initialDelay + idx * stepMs;
+        const nodeStart = lineStart + 95;
+
+        timers.push(setTimeout(() => {
+          if (!link) return;
+          link.revealed = true;
+          link.path.style.strokeDashoffset = '0';
+          animateTraveler(link, 130);
+        }, lineStart));
+
+        timers.push(setTimeout(() => {
+          if (link) link.dot.classList.add('visible');
+          node.classList.add('visible');
+        }, nodeStart));
+      });
+    }
+
+    function clearLevel2() {
+      level2Links.forEach((l) => {
+        l.path.remove();
+        l.dot.remove();
+        if (l.traveler) l.traveler.remove();
+      });
+      level2Links = [];
+      subBranches.innerHTML = '';
+      stage.classList.remove('has-sub');
+      subBranches.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderSubBranches(key) {
+      clearLevel2();
+      if (!key || !SUB_ITEMS[key]) return;
+
+      stage.classList.add('has-sub');
+      subBranches.classList.toggle('compact', SUB_ITEMS[key].length > 7);
+      subBranches.setAttribute('aria-hidden', 'false');
+
+      const subNodes = [];
+      SUB_ITEMS[key].forEach((label) => {
+        const el = document.createElement('div');
+        el.className = 'sub-node';
+        el.textContent = label;
+        subBranches.appendChild(el);
+        subNodes.push(el);
+        level2Links.push(buildLinkPair());
+      });
+
+      updatePositions();
+      const step = SUB_ITEMS[key].length > 7 ? 60 : 80;
+      revealSequentially(subNodes, level2Links, 70, step);
+      animateSync(70 + subNodes.length * step + 280);
+    }
+
+    rootCircle.addEventListener('click', () => {
+      clearTimers();
+      isExpanded = !isExpanded;
+      stage.classList.toggle('expanded', isExpanded);
+      rootCircle.setAttribute('aria-expanded', String(isExpanded));
+      leftBranches.setAttribute('aria-hidden', String(!isExpanded));
+      branches.setAttribute('aria-hidden', String(!isExpanded));
+
+      if (!isExpanded) {
+        activeSubKey = null;
+        leftNodes.forEach((b) => b.classList.remove('visible'));
+        branchNodes.forEach((b) => {
+          b.classList.remove('active', 'visible');
+          b.setAttribute('aria-expanded', 'false');
+        });
+        clearLevel2();
+        leftLinks = [];
+        level1Links = [];
+        svg.innerHTML = '';
+        return;
+      }
+
+      svg.innerHTML = '';
+      leftLinks = leftNodes.map(() => buildLinkPair());
+      level1Links = branchNodes.map(() => buildLinkPair());
+      updatePositions();
+      revealSequentially(leftNodes, leftLinks, 90, 100);
+      revealSequentially(branchNodes, level1Links, 90, 100);
+      animateSync(90 + branchNodes.length * 100 + 280);
+    });
+
+    branchNodes.forEach((btn) => {
+      const subKey = btn.dataset.sub;
+      if (!subKey) return;
+
+      btn.addEventListener('click', () => {
+        if (!isExpanded) return;
+        clearTimers();
+        const nextKey = activeSubKey === subKey ? null : subKey;
+        activeSubKey = nextKey;
+
+        branchNodes.forEach((b) => {
+          const isMatch = b.dataset.sub === activeSubKey;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-expanded', String(isMatch));
+        });
+
+        renderSubBranches(activeSubKey);
+      });
+    });
+
+    window.addEventListener('resize', updatePositions);
+  </script>
+</body>
+</html>
