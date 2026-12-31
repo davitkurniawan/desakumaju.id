@@ -138,8 +138,11 @@
       cursor: pointer;
       z-index: 4;
       transition:
-        left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.2s ease,
         background 0.2s ease;
     }
@@ -155,8 +158,11 @@
     }
 
     .stage.has-sub .glass-circle {
-      left: 20%;
-      width: min(210px, 24vw);
+      left: 28px;
+      top: 24px;
+      transform: translate(0, 0);
+      width: 96px;
+      padding: 0.5rem;
     }
 
     .title {
@@ -166,7 +172,7 @@
       color: rgba(255, 255, 255, 0.94);
       text-shadow: 0 2px 16px rgba(15, 23, 42, 0.25);
       user-select: none;
-      transition: font-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: font-size 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stage.expanded .title {
@@ -174,7 +180,7 @@
     }
 
     .stage.has-sub .title {
-      font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+      font-size: 0.86rem;
     }
 
     /* Left Branch Nodes */
@@ -220,11 +226,36 @@
     }
 
     .stage.has-sub .branches {
-      left: 38%;
+      left: 26%;
+      transform: translate(-50%, -50%);
     }
 
     .stage.has-sub .right-node:not(.active) {
       display: none;
+    }
+
+    .stage.has-sub .right-node.active {
+      width: min(240px, 26vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 1.5rem;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+      gap: 6px;
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 18px 48px rgba(2, 6, 23, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .stage.has-sub .right-node.active .branch-num {
+      font-size: 0.78rem;
+      opacity: 0.85;
     }
 
     .stage.expanded .branches {
@@ -281,7 +312,7 @@
     /* Level 2 Sub-Branches */
     .sub-branches {
       position: absolute;
-      left: 67%;
+      left: 52%;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
@@ -380,8 +411,7 @@
         padding: 1rem;
       }
 
-      .stage.expanded .glass-circle,
-      .stage.has-sub .glass-circle {
+      .stage.expanded .glass-circle {
         grid-area: root;
         position: relative;
         left: auto;
@@ -391,9 +421,21 @@
         flex-shrink: 0;
       }
 
-      .stage.expanded .title,
-      .stage.has-sub .title {
+      .stage.has-sub .glass-circle {
+        position: absolute;
+        left: 14px;
+        top: max(14px, env(safe-area-inset-top));
+        transform: none;
+        width: 70px;
+        padding: 0.35rem;
+      }
+
+      .stage.expanded .title {
         font-size: clamp(0.95rem, 4vw, 1.25rem);
+      }
+
+      .stage.has-sub .title {
+        font-size: 0.68rem;
       }
 
       .stage.expanded .left-branches,
@@ -438,10 +480,10 @@
       .stage.has-sub {
         grid-template-columns: 1fr;
         grid-template-areas:
-          "root"
           "right"
           "sub";
-        row-gap: 20px;
+        row-gap: 24px;
+        padding-top: max(76px, calc(env(safe-area-inset-top) + 64px));
       }
 
       .stage.has-sub .left-branches {
@@ -449,14 +491,20 @@
       }
 
       .stage.has-sub .branches {
-        max-width: 340px;
+        max-width: 100%;
+        justify-items: center;
       }
 
-      .stage.has-sub .branches .branch-node.active {
+      .stage.has-sub .branches .branch-node.active,
+      .stage.has-sub .right-node.active {
+        width: min(156px, 42vw);
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        margin: 0 auto;
         justify-content: center;
         text-align: center;
-        padding: 10px 16px;
-        font-size: clamp(0.84rem, 3.5vw, 0.95rem);
+        padding: 1rem;
+        font-size: clamp(0.84rem, 3.5vw, 0.96rem);
       }
 
       .branch-num {
@@ -677,11 +725,11 @@
       });
 
       const startX = mobile
-        ? rootRect.left + rootRect.width / 2 - stageRect.left
+        ? (activeSubKey ? rootRect.right - stageRect.left : rootRect.left + rootRect.width / 2 - stageRect.left)
         : rootRect.right - stageRect.left;
       const startY = mobile
-        ? rootRect.bottom - stageRect.top
-        : rootRect.top + rootRect.height / 2 - stageRect.top;
+        ? (activeSubKey ? rootRect.top + rootRect.height * 0.72 - stageRect.top : rootRect.bottom - stageRect.top)
+        : (activeSubKey ? rootRect.top + rootRect.height * 0.72 - stageRect.top : rootRect.top + rootRect.height / 2 - stageRect.top);
 
       branchNodes.forEach((node, idx) => {
         const link = level1Links[idx];
