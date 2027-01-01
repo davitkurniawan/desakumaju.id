@@ -127,14 +127,18 @@
     }
 
     /* Root Glassmorphism Circle */
-    @keyframes circlePulse {
+    @keyframes circleWave {
       0%, 100% {
+        border-radius: 50% 48% 52% 49% / 49% 52% 48% 50%;
         transform: translate(-50%, -50%) scale(1);
-        border-color: rgba(186, 230, 253, 0.24);
+        border-color: rgba(186, 230, 253, 0.28);
         box-shadow:
           0 18px 48px rgba(2, 6, 23, 0.28),
-          0 0 24px rgba(56, 189, 248, 0.16),
+          0 0 24px rgba(56, 189, 248, 0.18),
           inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+      33% {
+        border-radius: 48% 52% 49% 51% / 52% 48% 51% 49%;
       }
       50% {
         transform: translate(-50%, -50%) scale(1.018);
@@ -143,6 +147,20 @@
           0 22px 54px rgba(2, 6, 23, 0.34),
           0 0 44px rgba(56, 189, 248, 0.34),
           inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      }
+      66% {
+        border-radius: 52% 49% 48% 51% / 48% 51% 50% 52%;
+      }
+    }
+
+    @keyframes circleRipple {
+      0% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(1.48);
+        opacity: 0;
       }
     }
 
@@ -167,7 +185,7 @@
       padding: 1.5rem;
       cursor: pointer;
       z-index: 4;
-      animation: circlePulse 3.6s ease-in-out infinite;
+      animation: circleWave 5.4s ease-in-out infinite;
       transition:
         left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
@@ -176,6 +194,22 @@
         padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.2s ease,
         background 0.2s ease;
+    }
+
+    .glass-circle::before,
+    .glass-circle::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+      pointer-events: none;
+      animation: circleRipple 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .glass-circle::after {
+      animation-delay: 1.8s;
     }
 
     .glass-circle:hover {
@@ -193,8 +227,14 @@
       top: 24px;
       transform: translate(0, 0);
       animation: none;
+      border-radius: 50%;
       width: 96px;
       padding: 0.5rem;
+    }
+
+    .stage.has-sub .glass-circle::before,
+    .stage.has-sub .glass-circle::after {
+      display: none;
     }
 
     .title {
