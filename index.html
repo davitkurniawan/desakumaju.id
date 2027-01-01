@@ -424,17 +424,11 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -48%) scale(0.96);
-      width: min(760px, 90vw);
-      padding: 30px 34px 28px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.045);
-      backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%);
-      border: 1px solid rgba(186, 230, 253, 0.28);
-      box-shadow:
-        0 24px 64px rgba(2, 6, 23, 0.42),
-        0 0 40px rgba(56, 189, 248, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      width: min(1120px, 94vw);
+      height: min(640px, 86vh);
+      display: grid;
+      grid-template-columns: 195px 1fr 270px;
+      gap: 18px;
       z-index: 6;
       opacity: 0;
       pointer-events: none;
@@ -447,60 +441,85 @@
       pointer-events: auto;
     }
 
-    .chart-header {
+    .bento-glass {
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow:
+        0 20px 50px rgba(2, 6, 23, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Left Sidebar */
+    .dash-sidebar {
+      padding: 24px 18px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
     }
 
-    .chart-title {
-      font-size: 1.45rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.95);
-      letter-spacing: -0.02em;
-    }
-
-    .chart-sub {
-      font-size: 0.82rem;
-      color: rgba(186, 230, 253, 0.78);
-      margin-top: 3px;
-    }
-
-    .chart-controls {
+    .dash-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 28px;
     }
 
-    .chart-filter {
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(186, 230, 253, 0.28);
-      color: rgba(255, 255, 255, 0.92);
+    .dash-ring {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 4px solid #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+      flex-shrink: 0;
+    }
+
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .dash-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.68);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 500;
+      text-align: left;
       cursor: pointer;
-      outline: none;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .chart-filter option {
-      background: #0f172a;
-      color: #f8fafc;
+    .dash-nav-btn:hover,
+    .dash-nav-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(186, 230, 253, 0.22);
+      color: rgba(255, 255, 255, 0.96);
     }
 
     .chart-back {
-      padding: 8px 16px;
-      border-radius: 999px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: rgba(255, 255, 255, 0.92);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
@@ -511,110 +530,216 @@
       border-color: rgba(186, 230, 253, 0.48);
     }
 
-    .chart-body {
+    /* Center Column */
+    .dash-center {
       display: grid;
-      grid-template-columns: 74px 1fr;
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    .y-labels {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px 0 34px;
-      text-align: right;
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .plot-area {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .bars-stack {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      grid-template-rows: 1fr 148px;
       gap: 18px;
-      padding: 10px 0;
-      border-left: 1px solid rgba(255, 255, 255, 0.28);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      min-height: 0;
     }
 
-    .grid-lines {
-      position: absolute;
-      inset: 0;
+    .dash-chart-card {
+      padding: 24px 26px 20px;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      pointer-events: none;
+      min-height: 0;
     }
 
-    .grid-line {
-      width: 1px;
-      height: 100%;
-      border-left: 1px dashed rgba(255, 255, 255, 0.14);
-    }
-
-    .grid-line:first-child {
-      border-left: none;
-    }
-
-    .bar-row {
-      position: relative;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      z-index: 1;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 0 999px 999px 0;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(125, 211, 252, 0.85));
-      border: 1px solid rgba(186, 230, 253, 0.55);
-      border-left: none;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .bar-val {
-      margin-left: 10px;
-      font-size: 0.8rem;
+    .chart-title {
+      font-size: 1.2rem;
       font-weight: 600;
-      color: rgba(224, 242, 254, 0.92);
-      opacity: 0;
-      transition: opacity 0.25s ease 0.35s;
+      color: rgba(255, 255, 255, 0.95);
+      letter-spacing: -0.01em;
     }
 
-    .stage.chart-mode .bar-val {
-      opacity: 1;
+    .chart-sub {
+      font-size: 0.8rem;
+      color: #67e8f9;
+      margin-top: 3px;
     }
 
-    .x-labels {
+    .spline-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .spline-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .spline-line {
+      fill: none;
+      stroke: #22d3ee;
+      stroke-width: 3;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.85));
+    }
+
+    .spline-dot {
+      fill: #e0f2fe;
+      stroke: #22d3ee;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.95));
+    }
+
+    .spline-axis-text {
+      fill: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .spline-val-text {
+      fill: rgba(224, 242, 254, 0.95);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .dash-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .kpi-card {
+      padding: 22px 24px;
       display: flex;
-      justify-content: space-between;
-      padding-top: 10px;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.72);
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .chart-footer {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    .kpi-label {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.96);
+      letter-spacing: -0.02em;
+    }
+
+    /* Right Activity / Region Sidebar */
+    .dash-right {
+      padding: 22px 18px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .dash-profile {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: rgba(186, 230, 253, 0.82);
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 14px;
+    }
+
+    .profile-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2.5px solid #a78bfa;
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.55), inset 0 0 12px rgba(167, 139, 250, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 10px;
+    }
+
+    .profile-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .profile-sub {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 2px;
+    }
+
+    .activity-heading {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 10px;
+    }
+
+    .region-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .region-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .region-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    .region-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .region-item:hover,
+    .region-item.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(186, 230, 253, 0.25);
+    }
+
+    .region-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      background: #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+      flex-shrink: 0;
+    }
+
+    .region-item:nth-child(even) .region-dot {
+      background: #a78bfa;
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.8);
+    }
+
+    .region-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .region-meta {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.56);
     }
 
     /* Proportional Laptop-Identical Scaling on Mobile/Tablet */
@@ -705,8 +830,26 @@
       }
 
       .chart-panel {
-        width: 650px;
-        padding: 26px 28px 24px;
+        width: 684px;
+        height: 680px;
+        grid-template-columns: 150px 1fr 195px;
+        gap: 12px;
+      }
+
+      .dash-sidebar, .dash-right {
+        padding: 18px 14px;
+      }
+
+      .dash-chart-card {
+        padding: 18px 18px 16px;
+      }
+
+      .kpi-card {
+        padding: 16px 18px;
+      }
+
+      .kpi-value {
+        font-size: 1.55rem;
       }
     }
   </style>
@@ -748,46 +891,57 @@
     <div class="sub-branches" id="subBranches" aria-hidden="true"></div>
 
     <section class="chart-panel" id="chartPanel" aria-hidden="true">
-      <div class="chart-header">
+      <!-- Left Glass Sidebar -->
+      <aside class="bento-glass dash-sidebar">
         <div>
-          <h2 class="chart-title" id="chartTitle">Bed Dryer</h2>
-          <div class="chart-sub" id="chartSub">Capaian Program Provinsi Lampung Tahun 2025 – 2029 (Skala 0 – 500 Unit)</div>
-        </div>
-        <div class="chart-controls">
-          <select class="chart-filter" id="chartFilter" aria-label="Pilih Kabupaten/Kota"></select>
-          <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
-        </div>
-      </div>
-      <div class="chart-body">
-        <div class="y-labels" id="chartYLabels">
-          <span>2025</span>
-          <span>2026</span>
-          <span>2027</span>
-          <span>2028</span>
-          <span>2029</span>
-        </div>
-        <div class="plot-area">
-          <div class="bars-stack" id="chartBars">
-            <div class="grid-lines">
-              <div class="grid-line"></div>
-              <div class="grid-line"></div>
-              <div class="grid-line"></div>
-              <div class="grid-line"></div>
-              <div class="grid-line"></div>
-              <div class="grid-line"></div>
-            </div>
+          <div class="dash-brand">
+            <span class="dash-ring"></span>
+            <span>desakumaju</span>
           </div>
-          <div class="x-labels">
-            <span>0</span>
-            <span>100</span>
-            <span>200</span>
-            <span>300</span>
-            <span>400</span>
-            <span>500</span>
+          <div class="dash-nav">
+            <button class="dash-nav-btn active" type="button" data-region="Semua Kab/Kota">Ringkasan</button>
+            <button class="dash-nav-btn" type="button" data-region="Lampung Tengah">Lampung Tengah</button>
+            <button class="dash-nav-btn" type="button" data-region="Lampung Selatan">Lampung Selatan</button>
+            <button class="dash-nav-btn" type="button" data-region="Lampung Timur">Lampung Timur</button>
           </div>
         </div>
+        <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+      </aside>
+
+      <!-- Center Chart + KPI Cards -->
+      <div class="dash-center">
+        <div class="bento-glass dash-chart-card">
+          <div>
+            <h2 class="chart-title" id="chartTitle">Bed Dryer — Semua Kab/Kota</h2>
+            <div class="chart-sub" id="chartSub">+194.1% kenaikan realisasi di tahun 2026</div>
+          </div>
+          <div class="spline-wrap">
+            <svg class="spline-svg" id="splineSvg" viewBox="0 0 540 280" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="dash-kpis">
+          <div class="bento-glass kpi-card">
+            <div class="kpi-label" id="kpi1Label">Total Bed Dryer</div>
+            <div class="kpi-value" id="kpi1Value">134 Unit</div>
+          </div>
+          <div class="bento-glass kpi-card">
+            <div class="kpi-label" id="kpi2Label">Capaian 2026</div>
+            <div class="kpi-value" id="kpi2Value">100 Unit</div>
+          </div>
+        </div>
       </div>
-      <div class="chart-footer" id="chartFooter"></div>
+
+      <!-- Right Region Activity Panel -->
+      <aside class="bento-glass dash-right">
+        <div class="dash-profile">
+          <div class="profile-ring" id="profileRing">134</div>
+          <div class="profile-title" id="profileTitle">Provinsi Lampung</div>
+          <div class="profile-sub">14 Kab/Kota Penerima</div>
+        </div>
+        <div class="activity-heading">Sebaran Kab/Kota</div>
+        <div class="region-list" id="regionList"></div>
+      </aside>
     </section>
   </main>
 
@@ -895,9 +1049,14 @@
     const svg = document.getElementById('treeSvg');
     const chartPanel = document.getElementById('chartPanel');
     const chartTitle = document.getElementById('chartTitle');
-    const chartFilter = document.getElementById('chartFilter');
-    const chartBars = document.getElementById('chartBars');
-    const chartFooter = document.getElementById('chartFooter');
+    const chartSub = document.getElementById('chartSub');
+    const splineSvg = document.getElementById('splineSvg');
+    const kpi1Value = document.getElementById('kpi1Value');
+    const kpi2Value = document.getElementById('kpi2Value');
+    const profileRing = document.getElementById('profileRing');
+    const profileTitle = document.getElementById('profileTitle');
+    const regionList = document.getElementById('regionList');
+    const dashNavBtns = Array.from(document.querySelectorAll('.dash-nav-btn'));
     const chartBackBtn = document.getElementById('chartBackBtn');
     let activeChartLabel = null;
 
@@ -1208,59 +1367,116 @@
       });
     });
 
-    function renderChartBars(dataset, regionName) {
+    function renderDashboard(dataset, regionName) {
       const counts = dataset[regionName];
       if (!counts) return;
 
-      chartBars.querySelectorAll('.bar-row').forEach((r) => r.remove());
-      let regionTotal = 0;
-      YEARS.forEach((yr) => {
-        const value = counts[yr] || 0;
-        regionTotal += value;
-        const row = document.createElement('div');
-        row.className = 'bar-row';
-        const fill = document.createElement('div');
-        fill.className = 'bar-fill';
-        const val = document.createElement('span');
-        val.className = 'bar-val';
-        val.textContent = `${value} unit`;
-        row.appendChild(fill);
-        row.appendChild(val);
-        chartBars.appendChild(row);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            fill.style.width = `${Math.min(100, (value / 500) * 100)}%`;
-          });
-        });
+      const total = YEARS.reduce((s, y) => s + (counts[y] || 0), 0);
+      const y2025 = counts['2025'] || 0;
+      const y2026 = counts['2026'] || 0;
+
+      chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
+      if (y2025 > 0) {
+        const pct = (((y2026 - y2025) / y2025) * 100).toFixed(1);
+        chartSub.textContent = `${y2026 >= y2025 ? '+' : ''}${pct}% perubahan tahun 2026 dibanding 2025`;
+      } else {
+        chartSub.textContent = `Capaian tahun 2025 – 2029 (Skala 0 – 500)`;
+      }
+
+      kpi1Value.textContent = `${total} Unit`;
+      kpi2Value.textContent = `${y2026} Unit`;
+      profileRing.textContent = total;
+      profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
+
+      dashNavBtns.forEach((b) => b.classList.toggle('active', b.dataset.region === regionName));
+      regionList.querySelectorAll('.region-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.region === regionName);
       });
 
-      chartFooter.textContent = `${regionName} · Total: ${regionTotal} unit (2025: ${counts['2025']} · 2026: ${counts['2026']})`;
+      // Render glowing cyan smooth spline area chart (X: 2025..2029, Y: 0..500)
+      const W = 540, H = 260;
+      const padL = 42, padR = 24, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const pts = YEARS.map((yr, i) => {
+        const val = counts[yr] || 0;
+        const x = padL + (i / (YEARS.length - 1)) * plotW;
+        const y = padT + plotH - (Math.min(500, val) / 500) * plotH;
+        return { x, y, val, yr };
+      });
+
+      let lineD = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        lineD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      const areaD = `${lineD} L ${pts[pts.length - 1].x} ${padT + plotH} L ${pts[0].x} ${padT + plotH} Z`;
+
+      const yTicks = [0, 100, 200, 300, 400, 500];
+      let svgHtml = `
+        <defs>
+          <linearGradient id="cyanArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      `;
+
+      yTicks.forEach((t) => {
+        const ty = padT + plotH - (t / 500) * plotH;
+        svgHtml += `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 4" />`;
+        svgHtml += `<text x="${padL - 8}" y="${ty + 4}" text-anchor="end" class="spline-axis-text">${t}</text>`;
+      });
+
+      svgHtml += `<path d="${areaD}" fill="url(#cyanArea)" />`;
+      svgHtml += `<path d="${lineD}" class="spline-line" />`;
+
+      pts.forEach((p) => {
+        svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" class="spline-dot" />`;
+        svgHtml += `<text x="${p.x}" y="${p.y - 11}" text-anchor="middle" class="spline-val-text">${p.val}</text>`;
+        svgHtml += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" class="spline-axis-text">${p.yr}</text>`;
+      });
+
+      splineSvg.innerHTML = svgHtml;
     }
 
     function openChart(label) {
       const dataset = CHARTS[label];
       if (!dataset) return;
       activeChartLabel = label;
-      chartTitle.textContent = label;
 
-      chartFilter.innerHTML = '';
+      regionList.innerHTML = '';
       Object.keys(dataset).forEach((region) => {
         const counts = dataset[region];
-        const total = YEARS.reduce((sum, yr) => sum + (counts[yr] || 0), 0);
-        const opt = document.createElement('option');
-        opt.value = region;
-        opt.textContent = `${region} (${total})`;
-        chartFilter.appendChild(opt);
+        const total = YEARS.reduce((s, y) => s + (counts[y] || 0), 0);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'region-item';
+        btn.dataset.region = region;
+        btn.innerHTML = `
+          <span class="region-dot"></span>
+          <div>
+            <div class="region-name">${region}</div>
+            <div class="region-meta">${total} unit (2025: ${counts['2025']} · 2026: ${counts['2026']})</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => renderDashboard(dataset, region));
+        regionList.appendChild(btn);
       });
 
-      renderChartBars(dataset, 'Semua Kab/Kota');
+      renderDashboard(dataset, 'Semua Kab/Kota');
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');
     }
 
-    chartFilter.addEventListener('change', () => {
-      if (!activeChartLabel || !CHARTS[activeChartLabel]) return;
-      renderChartBars(CHARTS[activeChartLabel], chartFilter.value);
+    dashNavBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!activeChartLabel || !CHARTS[activeChartLabel]) return;
+        renderDashboard(CHARTS[activeChartLabel], btn.dataset.region);
+      });
     });
 
     chartBackBtn.addEventListener('click', () => {
