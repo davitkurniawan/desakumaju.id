@@ -1439,11 +1439,14 @@
       const y2026 = counts['2026'] || 0;
 
       chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
+      const maxVal = Math.max(...YEARS.map((yr) => counts[yr] || 0), 0);
+      const yMax = maxVal <= 10 ? 10 : maxVal <= 30 ? 30 : maxVal <= 100 ? 100 : Math.ceil(maxVal / 50) * 50;
+
       if (y2025 > 0) {
         const pct = (((y2026 - y2025) / y2025) * 100).toFixed(1);
         chartSub.textContent = `${y2026 >= y2025 ? '+' : ''}${pct}% perubahan tahun 2026 dibanding 2025`;
       } else {
-        chartSub.textContent = `Capaian tahun 2025 – 2029 (Skala 0 – 500)`;
+        chartSub.textContent = `Capaian tahun 2025 – 2029 (Skala 0 – ${yMax})`;
       }
 
       kpi1Value.textContent = `${total} Unit`;
@@ -1456,7 +1459,7 @@
         item.classList.toggle('active', item.dataset.region === regionName);
       });
 
-      // Render glowing cyan smooth spline area chart (X: 2025..2029, Y: 0..500)
+      // Render glowing cyan smooth spline area chart (X: 2025..2029, Y: 0..yMax)
       const W = 540, H = 260;
       const padL = 42, padR = 24, padT = 22, padB = 34;
       const plotW = W - padL - padR;
@@ -1465,7 +1468,7 @@
       const pts = YEARS.map((yr, i) => {
         const val = counts[yr] || 0;
         const x = padL + (i / (YEARS.length - 1)) * plotW;
-        const y = padT + plotH - (Math.min(500, val) / 500) * plotH;
+        const y = padT + plotH - (Math.min(yMax, val) / yMax) * plotH;
         return { x, y, val, yr };
       });
 
@@ -1478,7 +1481,8 @@
       }
       const areaD = `${lineD} L ${pts[pts.length - 1].x} ${padT + plotH} L ${pts[0].x} ${padT + plotH} Z`;
 
-      const yTicks = [0, 100, 200, 300, 400, 500];
+      const step = yMax / 5;
+      const yTicks = [0, step, step * 2, step * 3, step * 4, yMax];
       let svgHtml = `
         <defs>
           <linearGradient id="cyanArea" x1="0" y1="0" x2="0" y2="1">
@@ -1489,7 +1493,7 @@
       `;
 
       yTicks.forEach((t) => {
-        const ty = padT + plotH - (t / 500) * plotH;
+        const ty = padT + plotH - (t / yMax) * plotH;
         svgHtml += `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 4" />`;
         svgHtml += `<text x="${padL - 8}" y="${ty + 4}" text-anchor="end" class="spline-axis-text">${t}</text>`;
       });
