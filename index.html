@@ -221,7 +221,8 @@
       transition: opacity 0.2s ease, right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .stage.has-sub .left-branches {
+    .stage.has-sub-right .left-branches,
+    .stage.has-sub-left .branches {
       opacity: 0;
       pointer-events: none !important;
     }
@@ -245,19 +246,22 @@
       gap: 16px;
       z-index: 3;
       pointer-events: none;
-      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.2s ease, left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .stage.has-sub .branches {
+    .stage.has-sub-right .branches,
+    .stage.has-sub-left .left-branches {
       left: 50%;
+      right: auto;
       transform: translate(-50%, -50%);
+      align-items: center;
     }
 
-    .stage.has-sub .right-node:not(.active) {
+    .stage.has-sub .branch-node:not(.active) {
       display: none;
     }
 
-    .stage.has-sub .right-node.active {
+    .stage.has-sub .branch-node.active {
       width: min(240px, 26vw);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
@@ -276,7 +280,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    .stage.has-sub .right-node.active .branch-num {
+    .stage.has-sub .branch-node.active .branch-num {
       font-size: 0.78rem;
       opacity: 0.85;
     }
@@ -457,11 +461,13 @@
         font-size: 0.68rem;
       }
 
-      .stage.has-sub .branches {
+      .stage.has-sub-right .branches,
+      .stage.has-sub-left .left-branches {
         left: 50%;
+        right: auto;
       }
 
-      .stage.has-sub .right-node.active {
+      .stage.has-sub .branch-node.active {
         width: 175px;
         padding: 1rem;
         font-size: 1rem;
@@ -496,7 +502,7 @@
     </button>
 
     <div class="left-branches" id="leftBranches" aria-hidden="true">
-      <button class="branch-node left-node" type="button"><span class="branch-num">1.</span>Hilirisasi</button>
+      <button class="branch-node left-node" type="button" data-sub="hilirisasi" aria-expanded="false"><span class="branch-num">1.</span>Hilirisasi</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">2.</span>Desa Ekspor</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">3.</span>Desa Wisata Budaya</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
@@ -520,6 +526,15 @@
 
   <script>
     const SUB_ITEMS = {
+      'hilirisasi': [
+        'Bed Dryer',
+        'Rice Milling Unit',
+        'Mesin Pencacah',
+        'Hammer Mill',
+        'Pelet Apung',
+        'Pelet Tenggelam',
+        'Mixer'
+      ],
       'layanan-dasar': [
         'Pendidikan',
         'Kesehatan',
@@ -578,6 +593,7 @@
     const leftNodes = Array.from(document.querySelectorAll('.left-node'));
     const branches = document.getElementById('branches');
     const branchNodes = Array.from(document.querySelectorAll('.right-node'));
+    const allBranchNodes = Array.from(document.querySelectorAll('.branch-node'));
     const subBranches = document.getElementById('subBranches');
     const svg = document.getElementById('treeSvg');
 
@@ -639,7 +655,7 @@
       leftNodes.forEach((node, idx) => {
         const link = leftLinks[idx];
         if (!link) return;
-        if (activeSubKey) {
+        if (activeSubKey && node.dataset.sub !== activeSubKey) {
           link.path.style.opacity = '0';
           link.dot.style.opacity = '0';
           return;
@@ -647,12 +663,16 @@
         link.path.style.opacity = '';
         link.dot.style.opacity = '';
         const nodeRect = node.getBoundingClientRect();
-        const endX = (nodeRect.right - stageRect.left) / s;
-        const endY = (nodeRect.top + nodeRect.height / 2 - stageRect.top) / s;
-        const d = computeCurveD(leftStartX, leftStartY, endX, endY);
+        const isActiveLeft = activeSubKey && node.dataset.sub === activeSubKey;
+        const endX = (isActiveLeft ? nodeRect.left : nodeRect.right) - stageRect.left;
+        const endXScaled = endX / s;
+        const endYScaled = (nodeRect.top + nodeRect.height / 2 - stageRect.top) / s;
+        const useStartX = isActiveLeft ? (rootRect.right - stageRect.left) / s : leftStartX;
+        const useStartY = isActiveLeft ? (rootRect.top + rootRect.height * 0.72 - stageRect.top) / s : leftStartY;
+        const d = computeCurveD(useStartX, useStartY, endXScaled, endYScaled);
         link.path.setAttribute('d', d);
-        link.dot.setAttribute('cx', endX);
-        link.dot.setAttribute('cy', endY);
+        link.dot.setAttribute('cx', endXScaled);
+        link.dot.setAttribute('cy', endYScaled);
 
         if (!link.revealed) {
           const len = link.path.getTotalLength();
@@ -794,15 +814,15 @@
       });
       level2Links = [];
       subBranches.innerHTML = '';
-      stage.classList.remove('has-sub');
+      stage.classList.remove('has-sub', 'has-sub-left', 'has-sub-right');
       subBranches.setAttribute('aria-hidden', 'true');
     }
 
-    function renderSubBranches(key) {
+    function renderSubBranches(key, isLeft = false) {
       clearLevel2();
       if (!key || !SUB_ITEMS[key]) return;
 
-      stage.classList.add('has-sub');
+      stage.classList.add('has-sub', isLeft ? 'has-sub-left' : 'has-sub-right');
       subBranches.classList.toggle('compact', SUB_ITEMS[key].length > 7);
       subBranches.setAttribute('aria-hidden', 'false');
 
@@ -832,7 +852,10 @@
 
       if (!isExpanded) {
         activeSubKey = null;
-        leftNodes.forEach((b) => b.classList.remove('visible'));
+        leftNodes.forEach((b) => {
+          b.classList.remove('active', 'visible');
+          if (b.dataset.sub) b.setAttribute('aria-expanded', 'false');
+        });
         branchNodes.forEach((b) => {
           b.classList.remove('active', 'visible');
           b.setAttribute('aria-expanded', 'false');
@@ -853,7 +876,7 @@
       animateSync(90 + Math.max(leftNodes.length, branchNodes.length) * 100 + 280);
     });
 
-    branchNodes.forEach((btn) => {
+    allBranchNodes.forEach((btn) => {
       const subKey = btn.dataset.sub;
       if (!subKey) return;
 
@@ -863,13 +886,13 @@
         const nextKey = activeSubKey === subKey ? null : subKey;
         activeSubKey = nextKey;
 
-        branchNodes.forEach((b) => {
+        allBranchNodes.forEach((b) => {
           const isMatch = b.dataset.sub === activeSubKey;
           b.classList.toggle('active', isMatch);
-          b.setAttribute('aria-expanded', String(isMatch));
+          if (b.dataset.sub) b.setAttribute('aria-expanded', String(isMatch));
         });
 
-        renderSubBranches(activeSubKey);
+        renderSubBranches(activeSubKey, btn.classList.contains('left-node'));
         if (!activeSubKey) {
           animateSync(350);
         }
