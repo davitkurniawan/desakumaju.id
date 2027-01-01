@@ -549,6 +549,44 @@
       flex-wrap: wrap;
     }
 
+    .chart-breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .crumb-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 2px 9px;
+      color: rgba(186, 230, 253, 0.95);
+      font-family: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .crumb-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(103, 232, 249, 0.55);
+    }
+
+    .crumb-sep {
+      opacity: 0.45;
+      font-size: 0.75rem;
+    }
+
+    .crumb-current {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+
     .chart-legend {
       display: flex;
       align-items: center;
@@ -977,6 +1015,7 @@
         <div class="bento-glass dash-chart-card">
           <div class="chart-head-row">
             <div>
+              <div class="chart-breadcrumb" id="chartBreadcrumb"></div>
               <h2 class="chart-title" id="chartTitle">Bed Dryer — Semua Kab/Kota</h2>
               <div class="chart-sub" id="chartSub">2025: 34 unit · 2026: 100 unit</div>
             </div>
@@ -1018,7 +1057,7 @@
           <div class="profile-title" id="profileTitle">Provinsi Lampung</div>
           <div class="profile-sub" id="profileSub">14 Kab/Kota Penerima</div>
         </div>
-        <div class="activity-heading">Sebaran Kab/Kota</div>
+        <div class="activity-heading" id="activityHeading">Sebaran Kab/Kota</div>
         <div class="region-list" id="regionList"></div>
       </aside>
     </section>
@@ -1278,6 +1317,8 @@
         'Bandar Lampung': { '2025': 2, '2026': 4, '2027': 0, '2028': 0, '2029': 0 }
       }
     };
+
+    const DESA_DATA = {"PHC":{"Bandar Lampung":{"Sukabumi":{"Sukabumi":[0,1]},"Tanjung Senang":{"Way Kandis":[1,0]},"Kemiling":{"Pinang Jaya":[0,2]},"Sukarame":{"Way Dadi Baru":[0,1]},"Rajabasa":{"Rajabasa Jaya":[1,0]}},"Way Kanan":{"Banjit":{"Argomulyo":[1,0],"Bonglai":[0,1],"Menanga Siamang":[1,0],"Bali Sadhar Tengah":[0,1],"Rebang Tinggi":[0,1],"Menanga Jaya":[0,1],"Bali Sadhar Utara":[0,1],"Sumber Sari":[0,1],"Bali Sadhar Selatan":[1,0],"Rantau Temiang":[0,1],"Juku Batu":[0,1],"Neki":[0,1],"Rantau Jaya":[0,1],"Simpang Asam":[1,0],"Donomulyo":[0,1],"Campang Lapan":[0,1],"Pasar Banjit":[0,1],"Bandar Agung":[0,1]},"Bumi Agung":{"Bumi Agung":[2,0],"Tanjung Dalam":[0,1],"Sukamaju":[0,1],"Mulyoharjo":[0,1],"Wonoharjo":[0,1],"Pisang Indah":[1,0],"Karangan":[1,0],"Pisang Baru":[1,0],"Srinumpi":[0,1],"Bumi Say Agung":[0,1]},"Blambangan Umpu":{"Blambangan Umpu":[0,1],"Bumi Baru":[0,1],"Sri Rejeki":[0,1],"Umpu Kencana":[0,1],"Gunung Sangkaran":[0,1],"Tanjung Raja Sakti":[0,1],"Karang Umpu":[0,1],"Umpu Bhakti":[0,1]},"Umpu Semenguk":{"Bumi Ratu":[0,1],"Negeri Batin":[0,1],"Panca Negeri":[0,1],"Negeri Baru":[0,1],"Sriwijaya":[0,1],"Negeri Bumi Putera":[0,1],"Gedung Batin":[0,1],"Gedung Riang":[0,1],"Gistang":[0,1],"Ojo Lali":[0,1],"Rambang Jaya":[0,1],"Bratayudha":[0,1],"Sidoarjo":[0,1]},"Pakuan Ratu":{"Karang Agung":[2,0],"Pakuan Ratu":[0,2],"Negara Harja":[0,1],"Bakti Negara":[0,1],"Negara Ratu":[0,1],"Pakuan Sakti":[0,1],"Serupa Indah":[0,1],"Gunung Cahya":[0,1],"Suka Bumi":[0,1],"Tanjung Agung":[0,1],"Negara Tama":[0,1]},"Bahuga":{"Tulang Bawang":[0,1],"Mesir Ilir":[0,1],"Dewa Agung":[0,1],"Mekar Jaya":[0,1],"Kota Dewa":[1,0],"Sapto Renggo":[1,0],"Serdang Kuring":[1,0],"Bumi Agung":[0,1],"Giri Harjo":[0,1],"Mesir Udik":[0,1],"Bumi Agung Wates":[2,0]},"Gunung Labuhan":{"Gunung Labuhan":[0,1],"Bengkulu Tengah":[0,1],"Banjar Ratu":[0,1],"Bengkulu":[0,1],"Banjar Sakti":[0,1],"Bengkulu Jaya":[0,1],"Sukarame":[0,1],"Curup Patah":[0,1],"Bengkulu Rejo":[0,1],"Gunung Sari":[0,1],"Negeri Ujan Mas":[0,1],"Suka Negeri":[0,1],"Negeri Sungkai":[0,1],"Kayu Batu":[0,1],"Bengkulu Raman":[0,1],"Tiuh Balak Ii":[0,1],"Gunung Pekuwon":[0,1],"Gunung Baru":[0,1]},"Baradatu":{"Bumi Rejo":[0,1],"Bhakti Negara":[0,1],"Gedung Rejo":[0,1],"Gunung Katun":[0,1],"Banjar Negara":[0,1],"Banjar Masin":[0,1],"Setia Negara":[0,1],"Gedung Pakuon":[0,1],"Bumi Merapi":[0,1],"Tiuh Balak Pasar":[0,1],"Mekar Asri":[0,1],"Banjar Sari":[0,1],"Banjar Setia":[0,1],"Sukosari":[0,1]},"Negara Batin":{"Purwa Negara":[0,1],"Bumi Jaya":[0,1],"Purwa Agung":[0,1],"Sri Mulyo":[0,1],"Gisting Jaya":[0,1],"Marga Jaya":[0,1],"Adi Jaya":[0,1],"Negara Batin":[0,1],"Gedung Jaya":[0,1],"Kota Jawa":[0,1],"Setia Negara":[0,1],"Sari Jaya":[0,1]},"Negeri Agung":{"Gedung Harapan":[0,1],"Bandar Dalam":[0,1],"Kali Papan":[0,1],"Bandar Kasih":[0,1],"Karya Agung":[0,1],"Kota Baru":[0,1],"Penengahan":[0,1],"Sumber Rejeki":[0,1],"Mulya Sari":[0,1],"Tanjung Rejo":[0,1],"Rejo Sari":[0,1],"Mulya Agung":[0,1]},"Rebang Tangkas":{"Lebak Peniangan":[0,1],"Gunung Sari":[0,1],"Air Ringkih":[0,1],"Simpang Tiga":[0,1],"Tanjung Tiga":[0,1],"Mulya Jaya":[0,1],"Karya Maju":[0,1],"Madang Jaya":[0,1],"Beringin Jaya":[0,1],"Tanjung Raya":[0,1]},"Buay Bahuga":{"Sukadana":[0,1],"Punjul Agung":[0,1],"Way Agung":[0,1],"Lebung Lawe":[0,1],"Nuar Maju":[0,1],"Bumiharjo":[1,0],"Suka Agung":[1,0],"Suka Bumi":[1,0],"Sritunggal":[1,0]},"Kasui":{"Kasui Lama":[0,1],"Kasui Pasar":[0,1],"Kotaway":[0,1],"Bukit Batu":[0,1],"Sinar Gading":[0,1],"Tanjung Harapan":[0,1],"Jaya Tinggi":[0,1],"Sukajadi":[0,1],"Tanjung Bulan":[0,1],"Tanjung Kurung":[0,1],"Datar Bancong":[0,1]},"Negeri Besar":{"Tegal Mukti":[0,1],"Negara Jaya":[0,1],"Negeri Jaya":[0,1],"Pagar Iman":[0,1],"Bima Sakti":[0,1],"Kali Awi Indah":[0,1],"Tanjung Mas":[0,1],"Sri Basuki":[0,1]},"Way Tuba":{"Way Tuba Asri":[0,1],"Way Tuba":[0,1],"Bukit Harapan":[0,1],"Bumi Dana":[0,1],"Way Mencar":[0,1],"Ramsai":[0,1],"Bandar Sari":[0,1],"Beringin Jaya":[0,1],"Bukit Gemuruh":[0,1],"Karya Jaya":[0,1],"Say Umpu":[0,1],"Suma Mukti":[0,1],"Way Pisang":[0,1]}},"Tulang Bawang":{"Gedung Aji":{"Aji Jaya Knpi":[0,1],"Aji Permai Talang Buah":[0,1],"Bandar Aji Jaya":[0,1],"Aji Mesir":[1,0],"Aji Murni Jaya":[0,1]},"Rawa Pitu":{"Duto Yoso Mulyo":[2,0],"Bumi Sari":[2,2],"Gedung Jaya":[2,2],"Andalas Cermin":[1,2],"Rawa Ragil":[1,2],"Mulyo Dadi":[1,0],"Sumber Agung":[2,0],"Panggung Mulyo":[1,0]},"Rawa Jitu Selatan":{"Hargo Rejo":[0,1],"Medasari":[1,2],"Hargo Mulyo":[0,2],"Gedung Karya Jitu":[0,1],"Wono Agung":[0,1],"Bumi Ratu":[0,1],"Karya Jitu Mukti":[1,0],"Yudha Karya Jitu":[1,0]},"Gedung Aji Baru":{"Makartitama":[0,1],"Setia Tama":[1,0],"Mekar Asri":[1,1],"Sidomekar":[0,1],"Batu Ampar":[1,0],"Mesir Dwi Jaya":[1,0],"Sumber Jaya":[0,1],"Sidomukti":[0,1],"Suka Bhakti":[0,1]},"Banjar Baru":{"Panca Karsa Purna Jaya":[0,1],"Bawang Sakti Jaya":[0,2],"Bawang Tirto Mulyo":[0,2],"Kahuripan Jaya":[0,2],"Jaya Makmur":[0,1],"Karya Murni Jaya":[1,1],"Panca Mulia":[1,0],"Balai Murni Jaya":[1,0],"Mekar Indah Jaya":[1,0],"Mekar Jaya":[1,0]},"Banjar Margo":{"Penawar Jaya":[0,1],"Sumber Makmur":[0,1],"Bujuk Agung":[0,1],"Agung Jaya":[0,1],"Purwa Jaya":[0,1],"Penawar Rejo":[0,1],"Agung Dalam":[0,1],"Catur Karya Buana Jaya":[0,1],"Ringin Sari":[1,0],"Suka Maju":[0,1],"Mekar Jaya":[1,0],"Tri Tunggal Jaya":[0,1]},"Dente Teladas":{"Pasiran Jaya":[7,4],"Sungai Nibung":[2,3],"Dente Makmur":[1,3],"Kekatung":[1,1],"Bratasena Adiwarna":[0,1],"Teladas":[1,0],"Pendowo Asri":[2,0],"Way Dente":[1,0]},"Banjar Agung":{"Dwi Warga Tunggal Jaya":[0,3],"Warga Makmur Jaya":[0,1],"Tunggal Warga":[0,1],"Tri Tunggal Jaya":[1,1],"Tri Mulya Jaya":[1,1],"Tri Darma Wirajaya":[0,2]},"Gedung Meneng":{"Gunung Tapa Tengah":[1,2],"Gunung Tapa Ilir":[1,1],"Gedung Meneng":[1,1],"Bakung Rahayu":[0,1],"Bakung Udik":[0,1],"Gedung Meneng Baru":[1,0],"Gedung Bandar Rahayu":[1,0]},"Penawar Tama":{"Tri Rejo Mulyo":[0,1],"Tri Tunggal Jaya":[0,1],"Wira Agung Sari":[0,1],"Dwimulyo":[1,0],"Rejo Sari":[1,0],"Sidodadi":[1,0]},"Menggala Timur":{"Menggala":[0,1],"Lebuh Dalem":[0,1],"Bedaro Indah":[1,0],"Cempaka Dalem":[1,0],"Kahuripan Dalam":[0,1],"Tri Makmur Jaya":[0,1],"Lingai":[0,1]},"Penawar Aji":{"Gedung Asri":[0,1],"Gedung Rejo Sakti":[0,1],"Panca Tunggal Jaya":[0,1],"Gedung Harapan":[0,1],"Pasar Batang":[0,1],"Sumber Sari":[1,0],"Suka Makmur":[1,0],"Wono Rejo":[0,1],"Karya Makmur":[0,1]},"Rawa Jitu Timur":{"Bumi Dipasena Jaya":[0,1],"Bumi Dipasena Makmur":[0,1],"Bumi Dipasena Mulya":[0,1],"Bumi Dipasena Sejahtera":[0,1]},"Menggala":{"Ujung Gunung Ilir":[0,1],"Bujung Tenuk":[0,1],"Astra Ksetra":[0,1],"Kagungan Rahayu":[0,1],"Menggala Tengah":[0,1],"Tiuh Tohou":[0,1],"Ujung Gunung":[0,1],"Menggala Selatan":[0,1],"Menggala":[0,1]},"Meraksa Aji":{"Kecubung Raya":[1,0],"Paduan Rajawali":[0,1],"Bina Bumi":[0,1],"Mulyo Aji":[0,1]}},"Lampung Barat":{"Kebun Tebu":{"Muara Jaya I":[1,3],"Muara Baru":[0,1],"Pura Jaya":[0,1],"Pura Wiwitan":[0,1],"Muara Jaya Ii":[1,1],"Tribudi Syukur":[0,1],"Tugu Mulya":[0,1],"Cipta Mulya":[0,1],"Sinar Luas":[0,1],"Tri Budi Makmur":[0,1]},"Suoh":{"Ringin Sari":[0,2],"Suka Marga":[1,2],"Tugu Ratu":[1,0],"Sumber Agung":[1,0],"Rowo Rejo":[1,0],"Banding Agung":[1,0]},"Sumber Jaya":{"Sukapura":[0,2],"Tugusari":[1,1],"Simpangsari":[0,1],"Way Petai":[1,1],"Sukajaya":[1,1],"Sindang Pagar":[0,1]},"Bandar Negeri Suoh":{"Suoh":[1,1],"Gunung Ratu":[0,1],"Tri Mekar Jaya":[0,1],"Ringin Jaya":[0,1],"Srimulyo":[1,0],"Bandar Agung":[2,0],"Negeri Jaya":[0,1],"Tembelang":[0,1]},"Gedung Surian":{"Ciptawaras":[0,1],"Trimulyo":[0,1],"Puramekar":[1,0],"Gedung Surian":[0,1],"Mekarjaya":[0,1]},"Way Tenong":{"Tanjungraya":[0,1],"Pajar Bulan":[0,1],"Mutar Alam":[0,1],"Sukananti":[0,1],"Tambak Jaya":[0,1],"Karang Agung":[0,1],"Padang Tambak":[0,1],"Sukaraja":[0,1],"Puralaksana":[0,1]},"Sekincau":{"Tigajaya":[0,1],"Sekincau":[0,1],"Waspada":[0,1],"Giham Sukamaju":[0,1],"Pampangan":[0,1]},"Sukau":{"Bandar Baru":[0,1],"Pagar Dewa":[0,1],"Buay Nyerupa":[0,1],"Teba Pering Jaya":[0,1],"Tapak Siring":[0,1],"Hanakau":[0,1],"Jaga Raga":[0,1],"Suka Mulya":[0,1],"Bumi Jaya":[1,0],"Tanjung Raya":[0,1]},"Air Hitam":{"Sri Menanti":[0,1],"Sinar Jaya":[0,1],"Rigis Jaya":[0,1],"Semarang Jaya":[0,1],"Suka Damai":[0,1],"Gunungterang":[0,1],"Sumber Alam":[0,1]},"Pagar Dewa":{"Marga Jaya":[0,1],"Pahayu Jaya":[0,1],"Basungan":[0,1],"Mekar Sari":[0,1],"Suka Jaya":[0,1],"Pagar Dewa":[1,0],"Suka Mulya":[0,1],"Sidomulyo":[0,1]},"Balik Bukit":{"Padang Cahya":[0,1],"Pasar Liwa":[0,1],"Sedampah Indah":[0,1],"Way Empulau Ulu":[0,1],"Bahway":[0,1],"Sukarame":[0,1],"Padang Dalom":[0,1],"Sebarus":[0,1],"Way Mengaku":[0,1],"Gunung Sugih":[0,1],"Kubu Perahu":[0,1],"Wates":[0,1]},"Belalau":{"Bedudu":[0,1],"Kenali":[0,1],"Hujung":[0,1],"Bumi Agung":[0,1],"Serungkuk":[0,1],"Sukarame":[0,1],"Turgak":[0,1]},"Batu Brak":{"Balak":[0,1],"Negeri Ratu":[0,1],"Kegeringan":[0,1],"Kotabesi":[0,1],"Gunung Sugih":[0,1],"Kembahang":[0,1]},"Batu Ketulis":{"Batu Kebayan":[0,1],"Bakhu":[0,1],"Atar Bawang":[0,1],"Atar Kuwau":[0,1],"Campang Tiga":[0,1],"Kubu Liku Jaya":[0,1]},"Lumbok Seminung":{"Keagungan":[0,1],"Lombok":[0,1],"Lombok Selatan":[0,1]}},"Lampung Tengah":{"Punggur":{"Asto Mulyo":[1,0],"Badran Sari":[0,1],"Mojopahit":[0,1],"Tanggul Angin":[0,1],"Nunggal Rejo":[0,1],"Ngesti Rahayu":[0,1],"Sri Sawahan":[0,1],"Sido Mulyo":[1,0],"Toto Katon":[1,0]},"Terbanggi Besar":{"Bandar Jaya Timur":[0,1],"Karang Endah":[0,2],"Poncowati":[0,1],"Indra Putra Subing":[0,1],"Ono Harjo":[0,1],"Nambah Dadi":[0,1],"Adi Jaya":[0,1],"Yukum Jaya":[0,1],"Bandar Jaya Barat":[0,1],"Terbanggi Besar":[0,1]},"Anak Ratu Aji":{"Bandar Putih Tua":[0,1],"Gedung Ratu":[0,1],"Karang Jawa":[0,1],"Srimulyo":[1,1],"Gedung Sari":[1,0],"Sukajaya":[1,0]},"Bumi Ratu Nuban":{"Bulu Sari":[0,1],"Tulung Kakan":[0,1],"Bumi Rahayu":[0,1],"Bumi Raharjo":[0,1],"Bumi Ratu":[0,1],"Sidokerto":[0,1],"Sido Waras":[0,1],"Wates":[1,0],"Suka Jawa":[1,0],"Suka Jadi":[1,0]},"Way Pangubuan":{"Candi Rejo":[0,1],"Banjar Ratu":[0,1],"Banjar Rejo":[0,1],"Lempuyang Bandar":[0,1],"Purnama Tunggal":[1,0],"Putra Lempuyang":[0,1],"Tanjung Ratu Ilir":[0,1],"Banjar Kerta Rahayu":[1,0]},"Bumi Nabung":{"Bumi Nabung Baru":[0,1],"Sri Kencono Baru":[0,1],"Sri Kencono":[0,1],"Bumi Nabung Utara":[1,0],"Bumi Nabung Timur":[0,1],"Bumi Nabung Selatan":[1,0],"Bumi Nabung Ilir":[2,0]},"Seputih Mataram":{"Bumi Setia Mataram":[0,1],"Varia Agung Mataram":[0,2],"Fajar Mataram":[0,1],"Rejosari Mataram":[0,1],"Wirata Agung Mataram":[0,1],"Qurnia Mataram":[0,1],"Banjar Agung Mataram":[0,1],"Dharma Agung Mataram":[0,1],"Subing Karya":[0,1],"Sumber Agung Mataram":[0,1],"Trimulyo Mataram":[0,1],"Utama Jaya Mataram":[0,1]},"Anak Tuha":{"Srikaton":[0,2],"Bumi Aji":[0,2],"Jaya Sakti":[0,1],"Negara Aji Baru":[0,1],"Negara Bumi Ilir":[0,1],"Tanjung Harapan":[0,1],"Bumi Jaya":[0,1]},"Kota Gajah":{"Nambah Rejo":[0,2],"Kota Gajah":[0,1],"Purworejo":[0,1],"Sapto Mulyo":[0,1],"Sritejo Kencono":[1,0],"Kota Gajah Timur":[1,0],"Sumber Rejo":[1,0]},"Seputih Raman":{"Rejo Asri":[1,1],"Rama Nirwana":[1,1],"Rama Yana":[1,0],"Buyut Baru":[1,0],"Rama Indra":[1,0],"Rukti Harjo":[1,0],"Rama Klandungan":[1,0],"Rama Gunawan":[1,0],"Rama Murti":[1,0],"Rama Oetama":[1,0],"Rukti Endah":[1,0],"Rejo Basuki":[1,0],"Rama Dewa":[1,0],"Ratna Chaton":[1,1]},"Gunung Sugih":{"Gunung Sari":[0,1],"Buyut Udik":[0,1],"Terbanggi Agung":[0,1],"Terbanggi Subing":[0,1],"Fajar Bulan":[0,1],"Putra Buyut":[0,1],"Wono Sari":[0,1],"Gunung Sugih":[0,1],"Bangun Rejo":[0,1],"Buyut Utara":[0,1],"Komering Agung":[0,1],"Gunung Sugih Raya":[0,1],"Buyut Ilir":[1,0],"Komering Putih":[0,1],"Seputih Jaya":[0,1]},"Sendang Agung":{"Sendang Asri":[0,1],"Sendang Retno":[0,1],"Sendang Agung":[0,1],"Sendang Asih":[1,0],"Sendang Baru":[1,0],"Sendang Mukti":[0,1],"Kutowinangun":[0,1],"Sendang Rejo":[0,1],"Sendang Mulyo":[1,0]},"Bandar Mataram":{"Sendang Agung Mataram":[0,1],"Mataram Udik":[0,1],"Sriwijaya Mataram":[1,1],"Jatidatar Mataram":[0,1],"Sumber Rejeki Mataram":[1,0],"Terbanggi Ilir":[1,0]},"Kalirejo":{"Ponco Warno":[0,1],"Sri Mulyo":[0,1],"Agung Timur":[0,1],"Kaliwungu":[0,1],"Balai Rejo":[0,1],"Suko Sari":[0,1],"Watu Agung":[0,1],"Kalirejo":[1,0],"Sinar Sari":[0,1],"Sri Purnomo":[1,0],"Sri Way Langsep":[1,0],"Sinar Rejo":[1,0]},"Pubian":{"Payung Makmur":[0,1],"Tias Bangun":[1,1],"Payung Batu":[0,1],"Gunung Haji":[0,1],"Gunung Raya":[0,1],"Segala Mider":[0,1],"Payung Dadi":[0,1],"Riau Priangan":[0,1],"Payung Rejo":[1,0],"Kota Batu":[1,0],"Padang Rejo":[0,1],"Sinar Negeri":[0,1],"Tanjung Kemala":[0,1],"Tanjung Rejo":[0,1]},"Terusan Nunyai":{"Bandar Sakti":[0,1],"Tanjung Anom":[0,1]},"Padang Ratu":{"Bandar Sari":[0,1],"Kuripan":[0,1],"Padang Ratu":[0,1],"Purworejo":[0,1],"Purwosari":[0,1],"Kota Baru":[0,1],"Sumber Sari":[0,1],"Karang Sari":[0,1],"Sendang Ayu":[1,0],"Sri Agung":[1,0],"Haduyang Ratu":[1,0],"Karang Tanjung":[1,0],"Margorejo":[1,0],"Mojokerto":[0,1],"Surabaya":[0,1]},"Bandar Surabaya":{"Sumber Agung":[0,1],"Cabang":[0,1],"Rajawali":[0,1],"Surabaya Ilir":[1,0],"Sidodadi":[0,1],"Beringin Jaya":[0,1],"Cempaka Putih":[0,1],"Surabaya Baru":[1,0],"Gaya Baru V":[1,0]},"Bangun Rejo":{"Sinar Seputih":[0,1],"Suka Negara":[0,1],"Sido Dadi":[0,1],"Bangun Rejo":[0,1],"Timbul Rejo":[0,1],"Tanjung Pandan":[0,1],"Suka Negeri":[0,1],"Cimarias":[0,1],"Purwodadi":[1,0],"Tanjung Jaya":[1,0],"Sri Pendowo":[0,1],"Sukowaringin":[1,0],"Mekar Jaya":[0,1],"Sido Mulyo":[0,1],"Sido Rejo":[0,1]},"Bekri":{"Rengas":[0,1],"Binjai Ngagung":[0,1],"Kesuma Dadi":[0,1],"Goras Jaya":[0,1],"Bangun Sari":[0,1],"Kedatuan":[0,1],"Kesuma Jaya":[1,0],"Sinar Banten":[0,1]},"Seputih Agung":{"Bumi Mas":[0,1],"Gayau Sakti":[0,1],"Sulusuban":[0,1],"Simpang Agung":[0,1],"Endang Rejo":[0,1],"Bumi Kencana":[1,0],"Dono Arum":[0,1],"Fajar Asri":[0,1],"Muji Rahayu":[1,0],"Harapan Rejo":[1,0]},"Seputih Surabaya":{"Gaya Baru Iii":[0,1],"Mataram Ilir":[0,1],"Srimulya Jaya":[0,1],"Gaya Baru Ii":[0,1],"Rawa Betik":[1,0],"Gaya Baru Vi":[1,0]},"Rumbia":{"Teluk Dalem Ilir":[0,1],"Reno Basuki":[0,1],"Rekso Binangun":[0,1],"Rukti Basuki":[0,1],"Bina Karya Putra":[0,1],"Restu Buana":[1,0],"Bina Karya Buana":[1,0],"Bina Karya Mandiri":[1,0],"Restu Baru":[0,1]},"Selagai Lingga":{"Nyukang Harjo":[0,1],"Lingga Pura":[0,1],"Marga Jaya":[0,1],"Negeri Agung":[0,1],"Negeri Jaya":[0,1],"Negeri Katon":[0,1],"Taman Sari":[0,1],"Tanjung Ratu":[0,1],"Gilih Karang Jati":[0,1],"Sido Harjo":[0,1],"Karang Anyar":[1,0],"Mekar Harjo":[1,0]},"Way Seputih":{"Sangga Buana":[0,1],"Sri Budaya":[0,1],"Sri Busono":[0,1],"Suko Binangun":[0,1],"Sri Bawono":[0,1],"Sri Binangun":[0,1]},"Putra Rumbia":{"Rantau Jaya Baru":[0,1],"Rantau Jaya Makmur":[0,1],"Meranggi Jaya":[0,1],"Bina Karya Utama":[0,1],"Bina Karya Jaya":[0,1],"Mekar Jaya":[0,1],"Bina Karya Sakti":[0,1],"Rantau Jaya Ilir":[1,0],"Bina Karya Baru":[1,0],"Joharan":[1,0]},"Trimurjo":{"Liman Benawi":[0,1],"Pujo Asri":[0,1],"Adi Puro":[0,1],"Simbarwaringin":[1,0],"Trimurjo":[1,0],"Tempuran":[1,0],"Purwodadi":[1,0],"Pujo Basuki":[1,0],"Depok Rejo":[1,0],"Purwo Adi":[1,0],"Noto Harjo":[1,0],"Pujo Dadi":[1,0],"Untoro":[1,0],"Pujo Kerto":[1,0]},"Seputih Banyak":{"Setia Bhakti":[0,1],"Sumber Baru":[0,1],"Tanjung Krajan":[0,1],"Swastika Buana":[0,1],"Sri Basuki":[1,0],"Sanggar Buana":[1,0],"Tanjung Harapan":[0,1],"Setia Bumi":[0,1],"Sari Bhakti":[1,0],"Siswo Binangun":[1,0],"Sumber Bahagia":[1,0],"Sumber Fajar":[1,0]}},"Lampung Selatan":{"Jati Agung":{"Sinar Rejeki":[0,1],"Way Hui":[0,1],"Fajar Baru":[0,1],"Karang Sari":[0,1],"Sidoharjo":[0,1],"Margo Mulyo":[0,1],"Banjar Agung":[0,1],"Karang Anyar":[0,1],"Margodadi":[0,1],"Sumber Jaya":[1,0],"Gedung Agung":[0,1],"Karang Rejo":[0,1],"Purwotani":[0,1],"Rejomulyo":[1,0],"Margorejo":[0,1],"Gedung Harapan":[0,1],"Marga Kaya":[1,0],"Jati Mulyo":[0,1],"Margo Lestari":[0,1],"Marga Agung":[1,0],"Sidodadi Asri":[0,1]},"Natar":{"Rulung Raya":[0,1],"Rulung Mulya":[0,1],"Muara Putih":[0,1],"Krawang Sari":[0,1],"Negara Ratu":[0,1],"Sidosari":[0,1],"Wai Sari":[0,1],"Haduyang":[0,1],"Suka Damai":[0,1],"Candi Mas":[0,1],"Mandah":[0,1],"Tanjung Sari":[0,1],"Pancasila":[0,1],"Purwosari":[0,1],"Merak Batin":[1,0],"Branti Raya":[1,0],"Kali Sari":[1,0],"Bumi Sari":[1,0],"Bandarejo":[1,0],"Rulung Helok":[0,1],"Rulung Sari":[0,1]},"Ketapang":{"Bangunrejo":[1,1],"Karang Sari":[0,1],"Sripendowo":[0,1],"Berundung":[0,1],"Kemukus":[0,1],"Sumber Nadi":[0,1],"Wai Sidomukti":[1,1],"Tri Dharma Yoga":[0,1],"Lebung Nala":[0,1],"Ruguk":[1,0],"Sidoluhur":[0,1],"Ketapang":[1,0],"Legundi":[1,1],"Pematang Pasir":[0,1],"Sidoasih":[0,1],"Sumur":[0,1],"Taman Sari":[0,1]},"Tanjung Sari":{"Wawasan":[0,1],"Bangun Sari":[0,1],"Kertosari":[0,1],"Purwodadi Dalam":[0,1],"Wonodadi":[0,1],"Mulyosari":[1,0]},"Way Panji":{"Sidoharjo":[1,1],"Sidomakmur":[1,0],"Bali Nuraga":[1,0],"Sidoreno":[1,0]},"Bakauheni":{"Bakauheni":[0,1],"Kelawi":[0,1],"Toto Harjo":[0,1],"Hatta":[0,1],"Semanak":[0,1]},"Sragi":{"Bandar Agung":[0,1],"Mandala Sari":[1,1],"Sumber Agung":[0,1],"Sumber Sari":[0,1],"Margasari":[0,1],"Baktirasa":[1,0],"Kuala Sekampung":[1,0],"Kedaung":[1,0],"Marga Jasa":[0,1],"Sukapura":[1,0]},"Palas":{"Sukamulya":[0,1],"Sukaraja":[0,1],"Bali Agung":[1,1],"Tanjung Sari":[0,1],"Kalirejo":[0,1],"Pematang Baru":[1,1],"Sukabakti":[0,1],"Rejo Mulyo":[0,1],"Bangunan":[0,1],"Pulau Jaya":[1,1],"Bumi Asri":[0,1],"Palas Aji":[1,0],"Bumi Daya":[1,0],"Bumi Restu":[1,1],"Mekar Mulya":[1,0],"Tanjung Jaya":[1,0],"Bandan Hurip":[1,0],"Pulau Tengah":[1,0],"Palas Pasemah":[0,1]},"Candipuro":{"Banyumas":[0,1],"Beringin Kencana":[1,0],"Cinta Mulya":[1,0],"Bumi Jaya":[1,0],"Way Gelam":[1,0],"Karya Mulya Sari":[1,0],"Sido Asri":[1,0],"Batuliman Indah":[1,0],"Rantau Minyak":[1,0],"Sinar Pasemah":[1,0],"Trimomukti":[1,0],"Sinar Palembang":[0,1],"Rawa Selapan":[1,0],"Titiwangi":[1,0]},"Kalianda":{"Kedaton":[0,1],"Canggu":[0,1],"Gunung Terang":[0,1],"Hara Banjar Manis":[0,1],"Sukatani":[1,0],"Way Urang":[0,1],"Bulok":[0,1],"Margacatur":[1,0],"Tajimalela":[1,0],"Agom":[1,0],"Munjuk Sampurna":[1,0],"Tengkujuh":[0,1],"Taman Agung":[1,0],"Wai Lubuk":[1,0]},"Katibung":{"Tanjung Ratu":[0,1],"Babatan":[0,1],"Neglasari":[0,1],"Sukajaya":[0,1],"Pardasuka":[0,1],"Tanjung Agung":[1,0],"Tarahan":[0,1],"Rangai Tri Tunggal":[0,1],"Trans Tanjungan":[0,1]},"Merbau Mataram":{"Mekar Jaya":[0,1],"Karang Raja":[0,1],"Panca Tunggal":[0,1],"Puji Rahayu":[0,1],"Tanjung Harapan":[0,1],"Merbau Mataram":[1,0],"Tanjung Baru":[0,1],"Baru Ranji":[0,1],"Karang Jaya":[0,1],"Sinar Karya":[0,1],"Suban":[1,0],"Batu Agung":[0,1],"Lebung Sari":[1,0],"Talang Jawa":[0,1],"Triharjo":[1,0]},"Penengahan":{"Kekiling":[0,1],"Tetaan":[0,1],"Ruang Tengah":[0,1],"Kuripan":[1,1],"Pasuruan":[1,0],"Padan":[0,1],"Suka Baru":[1,0],"Gayam":[0,1],"Banjar Masin":[0,1],"Belambangan":[0,1],"Kampung Baru":[0,1],"Rawi":[0,1],"Gandri":[0,1],"Klaten":[0,1],"Penengahan":[0,1],"Taman Baru":[0,1],"Tanjung Heran":[0,1]},"Tanjung Bintang":{"Lematang":[0,1],"Budi Lestari":[0,1],"Kaliasin":[0,1],"Sindang Sari":[0,1],"Jati Indah":[1,0],"Sri Katon":[0,1],"Way Galih":[1,0],"Serdang":[1,0],"Jati Baru":[1,0],"Purwodadi Simpang":[0,1],"Rejomulyo":[0,1]},"Raja Basa":{"Kunjir":[0,1],"Betung":[0,1],"Rajabasa":[0,1],"Tejang Pulau Sebesi":[0,1],"Banding":[0,1],"Canggung":[0,1],"Kerinjing":[0,1]},"Way Sulan":{"Banjarsari":[1,0],"Mekar Sari":[1,0],"Talang Way Sulan":[0,1],"Pamulihan":[1,0],"Sumber Agung":[0,1],"Karang Pucung":[0,1]},"Sidomulyo":{"Budidaya":[0,1],"Bandar Dalam":[0,1],"Suak":[0,1],"Sidowaluyo":[1,0],"Talang Baru":[0,1],"Sidorejo":[1,0]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,2],"Enggal Rejo":[0,2],"Bandung Baru Barat":[0,2],"Tri Tunggal Mulya":[0,1],"Kuta Waringin":[0,1],"Waringin Sari Timur":[0,1],"Sukoharum":[0,1],"Tunggul Pawenang":[0,1],"Adiluwih":[0,1],"Srikaton":[0,1],"Purwodadi":[0,1],"Sinarwayah":[0,1],"Totokarto":[0,1]},"Pagelaran":{"Candi Retno":[1,2],"Gumuk Mas":[0,1],"Karangsari":[0,2],"Gumukrejo":[0,1],"Gemah Ripah":[0,1],"Sidodadi":[0,1],"Patoman":[0,1],"Lugusari":[1,0],"Pagelaran":[1,0],"Sumber Rejo":[0,1],"Pasir Ukir":[0,1],"Pamenang":[0,1],"Suka Ratu":[0,1],"Bumi Ratu":[1,0],"Way Ngison":[0,1],"Padang Rejo":[0,1],"Tanjung Dalom":[0,1],"Ganjaran":[0,1],"Panutan":[0,1],"Puji Harjo":[0,1],"Bumi Rejo":[0,1],"Suka Wangi":[0,1]},"Gading Rejo":{"Gading Rejo Timur":[0,1],"Kediri":[0,1],"Gading Rejo Utara":[0,1],"Wates":[0,1],"Wonodadi Utara":[0,1],"Tulung Agung":[1,0],"Parerejo":[0,1],"Wonodadi":[1,0],"Bulurejo":[1,0],"Blitarejo":[0,1],"Tegalsari":[1,0],"Bulokarto":[1,0],"Gadingrejo":[0,1],"Mataram":[0,1],"Tambahrejo":[0,1],"Panjerejo":[1,0],"Wonosari":[0,1],"Yogyakarta Selatan":[0,1],"Klaten":[0,1],"Tambah Rejo Barat":[0,1],"Wates Timur":[1,0]},"Sukoharjo":{"Keputran":[0,1],"Sukoharjo I":[0,1],"Sukoharjo Iii":[0,1],"Panggungrejo":[0,1],"Sukoharjo Ii":[0,1],"Sukoharjo Iii Barat":[0,1],"Pandan Sari":[0,1],"Pandan Sari Selatan":[0,1],"Sinar Baru Timur":[0,1],"Pandan Surat":[0,1],"Waringinsari Barat":[0,1],"Sukoharjo Iv":[0,1],"Sukoyoso":[0,1],"Panggung Rejo Utara":[0,1],"Siliwangi":[0,1],"Sinar Baru":[0,1]},"Pringsewu":{"Margakaya":[0,1],"Pringsewu Utara":[1,0],"Rejo Sari":[0,1],"Bumi Ayu":[0,1],"Sidoharjo":[0,1],"Fajar Agung":[0,1],"Pajaresuk":[0,1],"Bumi Arum":[0,1],"Waluyojati":[1,0],"Podomoro":[1,0],"Fajar Agung Barat":[0,1],"Podosari":[0,1]},"Banyumas":{"Mulyo Rejo":[0,2],"Nusa Wungu":[0,2],"Sri Rahayu":[0,1],"Sriwungu":[0,1],"Banyumas":[0,1],"Banyuwangi":[0,1],"Sinar Mulya":[0,1],"Banjarejo":[0,1],"Sukamulya":[0,1],"Waya Krui":[0,1],"Banyu Urip":[0,1]},"Pagelaran Utara":{"Giri Tunggal":[0,3],"Sumber Bandung":[0,1],"Gunung Raya":[0,1],"Margosari":[1,0],"Fajar Baru":[0,1],"Fajar Mulia":[0,1],"Neglasari":[0,1],"Madaraya":[0,1],"Kemilin":[0,1],"Way Kunir":[0,1]},"Ambarawa":{"Ambarawa Timur":[0,1],"Jati Agung":[0,1],"Kresno Mulyo":[1,1],"Sumber Agung":[0,1],"Ambarawa Barat":[1,0],"Ambarawa":[1,0],"Tanjung Anom":[0,1],"Margodadi":[1,0]},"Pardasuka":{"Warga Mulyo":[0,1],"Rantau Tijang":[0,1],"Selapan":[0,1],"Pardasuka":[1,0],"Tanjung Rusia":[0,1],"Pujodadi":[1,0],"Tanjung Rusia Timur":[0,1],"Kedaung":[0,1],"Pardasuka Selatan":[0,1],"Pardasuka Timur":[0,1],"Suka Negeri":[0,1],"Sukorejo":[1,0],"Sidodadi":[0,1]}},"Lampung Timur":{"Batanghari":{"Banjarejo":[0,1],"Batangharjo":[1,0],"Bumi Harjo":[1,0],"Purwodadi Mekar":[0,1],"Banarjoyo":[0,1],"Buana Sakti":[0,1],"Rejo Agung":[0,1],"Telogorejo":[0,1],"Adiwarno":[0,1],"Balerejo":[0,1],"Balekencono":[1,0],"Sumberejo":[1,0],"Nampirejo":[0,1],"Selorejo":[0,1],"Sri Basuki":[0,1]},"Braja Selebah":{"Braja Mulya":[0,1],"Braja Harjosari":[1,1],"Braja Yekti":[1,1],"Braja Kencana":[1,1],"Braja Indah":[1,1],"Braja Gemilang":[1,0],"Braja Luhur":[1,0]},"Pekalongan":{"Ganti Warno":[1,0],"Gondangrejo":[0,2],"Jojog":[1,0],"Sidodadi":[0,2],"Kalibening":[0,1],"Adirejo":[0,1],"Wonosari":[0,1],"Pekalongan":[0,1],"Gantimulyo":[1,0],"Tulusrejo":[1,0],"Siraman":[1,0]},"Sekampung Udik":{"Gunung Agung":[1,0],"Bauh Gunung Sari":[0,1],"Mengandung Sari":[0,1],"Sindang Anom":[0,1],"Banjar Agung":[0,1],"Gunung Pasir Jaya":[0,1],"Sidorejo":[0,1],"Brawijaya":[0,1],"Purwokencono":[0,1],"Pugung Raharjo":[0,1]},"Batanghari Nuban":{"Gunung Tiga":[0,1],"Gedung Dalem":[0,1],"Kedaton I":[0,1],"Purwosari":[0,1],"Bumi Jawa":[1,0],"Cempaka Nuban":[0,1],"Kedaton":[1,0],"Sukaraja Nuban":[0,1],"Kedaton Ii":[1,0],"Tulung Balak":[0,1],"Trisnomulyo":[0,1]},"Sukadana":{"Bumi Nabung Udik":[0,1],"Negara Nabung":[0,2],"Putra Aji I":[0,1],"Rantau Jaya Udik":[1,0],"Bumi Ayu":[0,1],"Pasar Sukadana":[1,0]},"Marga Sekampung":{"Giri Mulyo":[0,3],"Gunung Mas":[0,1],"Bukit Raya":[0,1],"Bungkuk":[0,1],"Batu Badak":[0,1],"Gunung Raya":[0,1]},"Mataram Baru":{"Kebon Damar":[1,0],"Tulung Pasik":[0,1],"Mataram Baru":[0,1],"Mandala Sari":[1,0],"Rajabasa Baru":[0,1],"Teluk Dalem":[0,1],"Way Areng":[0,1]},"Marga Tiga":{"Sukadana Baru":[0,2],"Gedungwani Timur":[0,1],"Surya Mataram":[0,1],"Negeri Jemanten":[0,1],"Sukaraja Tiga":[0,1],"Negeri Katon":[0,1],"Jaya Guna":[0,1],"Trisinar":[0,1],"Tanjung Harapan":[0,1],"Gedung Wani":[1,0],"Negeri Tua":[0,1],"Nabang Baru":[0,1],"Negeri Agung":[0,1]},"Purbolinggo":{"Taman Endah":[0,1],"Tegal Yoso":[0,1],"Tegal Gondo":[1,1],"Tambah Luhur":[0,1],"Tanjung Kesuma":[1,0],"Taman Bogo":[1,0],"Taman Asri":[1,0],"Taman Cari":[0,1]},"Gunung Pelindung":{"Nibung":[0,1],"Way Mili":[0,1],"Pempen":[0,1],"Pelindung Jaya":[0,1],"Negeri Agung":[1,0]},"Way Jepara":{"Labuhan Ratu Ii":[0,1],"Braja Sakti":[0,1],"Sri Wangi":[0,1],"Braja Asri":[1,0],"Braja Emas":[1,0],"Labuhan Ratu Danau":[0,1],"Labuhan Ratu I":[0,1],"Braja Caka":[0,1],"Labuhan Ratu Baru":[0,1],"Sri Rejosari":[0,1]},"Labuhan Maringgai":{"Labuhan Maringgai":[0,1],"Sriminosari":[0,1],"Maringgai":[0,1],"Margasari":[0,1],"Karang Anyar":[1,0],"Srigading":[1,0],"Karya Tani":[1,0],"Sukorahayu":[0,1]},"Labuhan Ratu":{"Rajabasa Lama I":[0,1],"Labuhan Ratu Iii":[0,1],"Labuhan Ratu":[1,1],"Labuhan Ratu Iv":[0,1],"Labuhan Ratu Viii":[0,1],"Rajabasa Lama Ii":[0,1],"Labuhan Ratu Vii":[1,0],"Rajabasa Lama":[1,0]},"Melinting":{"Wana":[0,1],"Itik Renday":[0,1],"Sumber Hadi":[0,1],"Sido Makmur":[1,1],"Tanjung Aji":[1,0],"Tebing":[1,0]},"Way Bungur":{"Tegal Ombo":[0,1],"Toto Projo":[0,1],"Kali Pasir":[0,1],"Taman Negeri":[0,1],"Tanjung Tirto":[1,0],"Tanjung Qencono":[1,0],"Toto Mulyo":[0,1]},"Waway Karya":{"Sidorahayu":[1,1],"Mekar Karya":[1,0],"Jembrana":[1,0],"Sumberejo":[1,0],"Tanjung Wangi":[1,0],"Marga Batin":[1,0],"Ngesti Karya":[0,1],"Sumber Jaya":[1,0]},"Bandar Sribhawono":{"Sribhawono":[0,1],"Bandar Agung":[0,1],"Waringin Jaya":[0,1],"Sadar Sriwijaya":[1,0],"Mekar Jaya":[0,1],"Sripendowo":[0,1],"Srimenanti":[1,0]},"Metro Kibang":{"Margototo":[0,1],"Kibang":[0,1],"Marga Jaya":[1,0]},"Raman Utara":{"Rejo Binangun":[0,1],"Rantau Fajar":[0,1],"Rejo Katon":[0,1],"Kota Raman":[0,1],"Raman Aji":[1,0],"Raman Fajar":[1,0],"Ratna Daya":[1,0],"Rukti Sedyo":[1,0],"Raman Endra":[0,1],"Restu Rahayu":[0,1],"Rama Puja":[1,0]},"Pasir Sakti":{"Pasir Sakti":[1,0],"Kedung Ringin":[1,0],"Mekar Sari":[1,0],"Rejo Mulyo":[1,0],"Purworejo":[1,0],"Mulyo Sari":[1,0],"Labuhan Ratu":[1,0],"Sumur Kucing":[1,0]},"Bumi Agung":{"Donomulyo":[1,0],"Catur Swako":[0,1],"Mulyo Asri":[0,1],"Lehan":[1,0],"Nyampir":[0,1]},"Jabung":{"Mekar Jaya":[1,0],"Jabung":[0,1],"Adi Luhur":[1,0],"Gunung Sugih Kecil":[0,1],"Asahan":[1,0],"Betengsari":[0,1],"Pematang Tahalo":[0,1],"Sambirejo":[0,1],"Negara Batin":[0,1],"Belimbing Sari":[1,0],"Mumbang Jaya":[0,1],"Tanjung Sari":[1,0]},"Sekampung":{"Mekar Mukti":[0,1],"Mekar Sari":[0,1],"Sumber Sari":[1,0],"Mekar Mulya":[0,1],"Sukoharjo":[1,0],"Hargomulyo":[1,0],"Sambikarto":[1,0],"Girikarto":[1,0],"Jadi Mulyo":[0,1],"Karya Mukti":[0,1],"Sidomukti":[1,0],"Sidomulyo":[1,0],"Trimulyo":[1,0],"Wonokarto":[1,0],"Giri Klopo Mulyo":[1,0],"Sumber Gede":[0,1],"Sidodadi":[1,0]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1],"Mekar Sari":[0,1],"Sri Tanjung":[0,1],"Muara Tenang":[0,1],"Tanjung Harapan":[0,1],"Sriwijaya":[0,1],"Berasan Makmur":[0,1],"Muara Tenang Timur":[0,1],"Tanjung Sari":[0,1],"Mekar Jaya":[0,1],"Tri Karya Mulya":[0,1],"Mukti Jaya":[0,1],"Sinar Laga":[0,1],"Bujung Buring Baru":[0,1],"Gedung Mulya":[0,1],"Brabasan":[0,1],"Bujung Buring":[0,1],"Gedung Ram":[0,1],"Harapan Mukti":[0,1],"Wira Jaya":[0,1]},"Way Serdang":{"Gedung Boga":[0,1],"Kebun Dalam":[0,1],"Labuhan Makmur":[0,1],"Panca Warna":[0,1],"Karang Mulya":[0,1],"Suka Agung":[0,1],"Buko Poso":[0,1],"Kejadian":[0,1],"Labuhan Permai":[0,1],"Gedung Sri Mulyo":[0,1],"Margo Bhakti":[0,1],"Rejo Mulyo":[0,1],"Suka Mandiri":[0,1],"Labuhan Batin":[0,1],"Tri Tunggal Jaya":[0,1],"Hadi Mulyo":[0,1],"Bumi Harapan":[0,1],"Labuhan Baru":[0,1],"Labuhan Mulya":[0,1]},"Simpang Pematang":{"Harapan Jaya":[0,1],"Margo Makmur":[0,1],"Jaya Sakti":[0,1],"Agung Batin":[0,1],"Budi Aji":[0,1],"Simpang Pematang":[0,1],"Mulya Agung":[0,1],"Rejo Binangun":[0,1],"Wira Bangun":[0,1],"Bangun Mulyo":[0,1],"Aji Jaya":[0,1],"Margo Rahayu":[0,1],"Simpang Mesuji":[0,1]},"Rawa Jitu Utara":{"Panggung Jaya":[1,0],"Sidang Gunung Tiga":[0,1],"Sidang Bandar Anom":[1,0],"Sidang Makmur":[2,0],"Telogo Rejo":[3,0],"Panggung Rejo":[1,0],"Sidang Iso Mukti":[2,0],"Sidang Kurnia Agung":[1,0],"Sidang Muara Jaya":[2,0],"Sidang Sido Rahayu":[1,0],"Sidang Way Puji":[1,0],"Sungai Buaya":[2,0]},"Mesuji Timur":{"Pangkal Mas Jaya":[1,0],"Pangkal Mas":[1,0],"Margo Jaya":[0,1],"Eka Mulya":[0,1],"Margo Jadi":[0,1],"Tanjung Menang Raya":[0,2],"Muara Mas":[1,0],"Sungai Cambai":[1,0],"Dwi Karya Mustika":[0,1],"Muara Asri":[1,0],"Pangkal Mas Mulya":[1,0],"Tanjung Mas Jaya":[1,0],"Tanjung Mas Mulya":[1,0],"Margo Mulyo":[0,1],"Wono Sari":[1,0],"Tanjung Mas Makmur":[1,0],"Tanjung Mas Rejo":[1,0]},"Panca Jaya":{"Adi Luhur":[0,2],"Fajar Baru":[0,1],"Fajar Indah":[0,1],"Adi Mulyo":[0,1],"Adi Karya Mulya":[0,1],"Fajar Asri":[0,1],"Mukti Karya":[0,1]},"Mesuji":{"Sido Mulyo":[2,0],"Tirta Laga":[1,0],"Mulya Sari":[2,0],"Sungai Badak":[2,0],"Wiralaga I":[0,1],"Wiralaga Ii":[1,0],"Wiralaga Mulya":[2,0],"Suka Maju":[1,0],"Sumber Makmur":[1,0],"Tanjung Serayan":[2,0]}},"Tulang Bawang Barat":{"Tumijajar":{"Daya Sakti":[1,0],"Gunung Timbul":[0,1],"Sumber Rejo":[0,1],"Margo Mulyo":[0,1],"Margo Dadi":[0,1],"Dayamurni":[1,0],"Gunung Menanti":[0,1],"Makarti":[1,0],"Daya Asri":[1,0],"Murni Jaya":[1,0]},"Tulang Bawang Udik":{"Gading Kencana":[0,1],"Karta Tanjung Selamat":[0,1],"Marga Kencana":[1,0],"Way Sido":[0,1],"Gedung Ratu":[1,0],"Karta":[0,1],"Gunung Katun Malai":[0,1],"Gunung Katun Tanjungan":[0,1],"Karta Raharja":[0,1],"Karta Sari":[0,1],"Kagungan Ratu Agung":[0,1],"Karta Raya":[0,1],"Kagungan Ratu":[0,1]},"Tulang Bawang Tengah":{"Mekar Asri":[0,1],"Mulya Kencana":[0,1],"Pulung Kencana":[1,0],"Tirta Makmur":[0,1],"Tunas Asri":[0,1],"Mulya Jaya":[0,1],"Tirta Kencana":[0,1],"Panaragan":[0,1],"Menggala Mas":[0,1],"Penumangan":[0,1],"Bandar Dewa":[0,1],"Penumangan Baru":[0,1],"Candra Jaya":[0,1],"Wono Kerto":[0,1],"Panaragan Jaya Utama":[0,1],"Mulyo Asri":[1,0],"Panaragan Jaya":[0,1],"Candra Kencana":[1,0],"Marga Asri":[0,1],"Panaragan Jaya Indah":[0,1]},"Gunung Agung":{"Sumber Jaya":[0,1],"Suka Jaya":[0,1],"Jaya Murni":[0,1],"Tunas Jaya":[0,1],"Marga Jaya":[0,1],"Mekar Jaya":[0,1],"Mulya Jaya":[0,1],"Dwikora Jaya":[0,1],"Bangun Jaya":[0,1],"Mulya Sari":[0,1],"Tri Tunggal Jaya":[0,1],"Sumber Rejeki":[0,1],"Wono Rejo":[0,1]},"Gunung Terang":{"Toto Mulyo":[0,1],"Setia Agung":[0,1],"Setia Bumi":[0,1],"Gunung Terang":[0,1],"Terang Mulya":[0,1],"Mulyo Jadi":[0,1],"Gunung Agung":[0,1],"Terang Bumi Agung":[0,1],"Terang Makmur":[0,1]},"Batu Putih":{"Margo Dadi":[0,1],"Toto Wonodadi":[0,1],"Sakti Jaya":[0,1],"Toto Katon":[0,1],"Sido Makmur":[0,1],"Mulyo Sari":[1,0],"Toto Makmur":[0,1],"Margo Mulya":[0,1],"Panca Marga":[0,1],"Marga Sari":[0,1]},"Lambu Kibang":{"Kibang Mulya Jaya":[0,1],"Gilang Tunggal Makarta":[0,1],"Mekar Sari Jaya":[0,1],"Kibang Yekti Jaya":[0,1],"Kibang Tri Jaya":[0,1],"Pagar Jaya":[0,1],"Kibang Budi Jaya":[0,1],"Gunung Sari":[0,1],"Lesung Bhakti Jaya":[0,1],"Sumber Rejo":[0,1]},"Pagar Dewa":{"Bujung Sari Marga":[0,1],"Cahyou Randu":[0,1],"Bujung Dewa":[0,1],"Pagar Dewa":[0,1],"Pagar Dewa Suka Mulya":[0,1],"Marga Jaya Indah":[0,1]},"Way Kenanga":{"Balam Jaya":[0,1],"Indraloka I":[0,1],"Agung Jaya":[0,1],"Indraloka Ii":[0,1],"Indraloka Jaya":[0,1],"Indraloka Mukti":[0,1],"Balam Asri":[0,1],"Mercu Buana":[0,1],"Pagar Buana":[0,1],"Sido Agung":[0,1]}},"Lampung Utara":{"Abung Surakarta":{"Bumi Restu":[0,1],"Bandar Abung":[0,1],"Karya Sakti":[0,1],"Bumi Raharja":[0,1],"Purba Sakti":[1,0],"Bandar Sakti":[1,0],"Bangun Sari":[0,1],"Sukoharjo":[0,1],"Tatakarya":[1,0]},"Abung Selatan":{"Kembang Gading":[0,1],"Cabang Empat":[0,1],"Kembang Tanjung":[0,1],"Trimodadi":[0,1],"Cabang Abung Raya":[0,1],"Gilih Sukanegeri":[0,1],"Abung Jayo":[1,0],"Bandar Kagungan Raya":[0,1],"Kemalo Abung":[0,1],"Ratu Abung":[0,1],"Sinar Ogan":[0,1],"Kalibalangan":[0,1],"Bumi Raya":[0,1],"Way Lunik":[0,1]},"Blambangan Pagar":{"Jagang":[1,0],"Buring Kencana":[0,1],"Tulung Singkip":[0,1],"Pagar":[0,1],"Blambangan":[0,1],"Pagar Gading":[0,1],"Tanjung Iman":[0,1]},"Sungkai Selatan":{"Ketapang":[0,1],"Bumi Ratu":[0,1],"Labuhan Ratu Kampung":[0,1],"Sinar Galih":[0,1]},"Sungkai Utara":{"Negara Ratu":[0,1],"Negara Batin":[0,1],"Baru Raharja":[0,1],"Kota Negara":[0,1],"Bangun Jaya":[0,1],"Negeri Sakti":[0,1],"Ciamis":[0,1],"Hanakau Jaya":[0,1],"Negeri Ratu":[0,1],"Ogan Jaya":[0,1],"Kota Negara Ilir":[0,1],"Negara Batin Ii":[0,1],"Batu Raja":[0,1],"Padang Ratu":[0,1]},"Sungkai Jaya":{"Negara Agung":[0,1],"Cempaka Timur":[0,1]},"Kotabumi Utara":{"Madukoro":[0,1],"Kali Cinta":[0,1],"Sawo Jajar":[0,1],"Madokoro Baru":[0,1],"Margo Rejo":[0,1],"Talang Jali":[0,1],"Wono Marto":[1,0]},"Bunga Mayang":{"Kota Napal":[0,1],"Tanah Abang":[0,1],"Mulyo Rejo I":[0,1],"Iso Rejo":[0,1],"Negara Tulang Bawang":[0,1],"Mulyo Rejo Ii":[0,1],"Suka Maju":[0,1]},"Abung Tengah":{"Negla Sari":[0,1],"Sri Bandung":[0,1],"Kedaton":[0,1],"Pekurun Barat":[0,1],"Pekurun Selatan":[0,1],"Subik":[1,0]},"Abung Timur":{"Pungguk Lama":[0,1],"Papan Rejo":[0,1],"Bumi Jaya":[1,0],"Rejo Mulyo":[1,0],"Banjar Agung":[0,1],"Gedung Nyapah":[0,1],"Peraduan Waras":[1,0],"Penagan Ratu":[0,1],"Sidomukti":[1,0],"Surakarta":[0,1]},"Sungkai Barat":{"Negeri Sakti":[0,1],"Way Isem":[0,1],"Tanjung Jaya":[0,1],"Gunung Raja":[0,1],"Negeri Batin Jaya":[0,1],"Cahaya Mas":[0,1],"Kubu Hitu":[0,1]},"Tanjung Raja":{"Mekar Jaya":[0,1],"Tanjung Raja":[0,1],"Suka Sari":[0,1],"Ulak Ata":[0,1],"Kemala Raja":[0,1],"Merambung":[0,1],"Sindang Agung":[1,0],"Tulung Balak":[0,1],"Sri Menanti":[0,1],"Priangan Baru":[0,1],"Sido Mulyo":[0,1],"Sinar Jaya":[0,1],"Sindang Marga":[0,1],"Tanjung Riang":[0,1]},"Abung Semuli":{"Semuli Jaya":[0,1],"Semuli Raya":[0,1],"Papan Asri":[1,0],"Suka Maju":[0,1]},"Sungkai Tengah":{"Batu Nangkop":[0,1],"Negeri Campang Jaya":[0,1],"Negara Bumi":[0,1],"Negeri Galih Rejo":[0,1]},"Kotabumi Selatan":{"Tanjung Senang":[0,1],"Kelapa Tujuh":[0,1],"Alam Jaya":[0,1],"Sinar Mas Alam":[0,1],"Taman Jaya":[0,1],"Bandar Putih":[0,1],"Mulang Maya":[0,1]},"Bukit Kemuning":{"Bukit Kemuning":[0,1],"Suka Menanti":[0,1],"Tanjung Baru":[0,1],"Tanjung Waras":[0,1],"Tanjung Baru Timur":[0,1],"Sido Mulyo":[0,1]},"Kotabumi":{"Kotabumi Udik":[0,1],"Talang Bojong":[0,1],"Kotabumi Tengah Barat":[0,1],"Sri Basuki":[0,1],"Bojong Barat":[0,1],"Kotabumi Ilir":[0,1],"Sumber Arum":[0,1],"Kotabumi Tengah":[0,1],"Rejosari":[0,1],"Sindang Sari":[0,1]},"Hulu Sungkai":{"Gedung Makrifat":[0,1],"Tanjung Harapan":[0,1],"Gedung Raja":[1,0]},"Muara Sungkai":{"Bandar Agung":[0,1],"Karang Sari":[1,0],"Pakuon Agung":[0,1],"Negeri Ujung Karang":[0,1],"Karang Sakti":[0,1],"Karang Rejo Ii":[0,1]},"Abung Pekurun":{"Pekurun Tengah":[0,1],"Pekurun Udik":[0,1]},"Abung Tinggi":{"Suka Marga":[0,1],"Muara Dua":[0,1],"Sekipi":[0,1],"Sido Kayo":[0,1],"Ulak Rengas":[0,1],"Pulau Panggung":[0,1]},"Abung Kunang":{"Beringin":[0,1],"Talang Jembatan":[0,1],"Sabuk Empat":[0,1]},"Abung Barat":{"Pengaringan":[0,1],"Kistang":[0,1]}},"Tanggamus":{"Ulu Belu":{"Datarajan":[0,1],"Pagar Alam":[0,1],"Muara Dua Ulu Belu":[0,1],"Rejo Sari":[1,0],"Gunung Tiga":[0,1],"Sukamaju":[0,1],"Tanjung Baru":[0,1],"Gunung Sari":[0,1],"Karang Rejo":[0,1],"Penantian Ulu Belu":[0,1]},"Pulau Panggung":{"Gunung Meraksa":[0,1],"Batu Bedil":[0,1],"Talang Jawa":[0,1],"Muara Dua":[0,1],"Talang Beringin":[0,1],"Tanjung Rejo":[0,1],"Gedung Agung":[0,1],"Penantian":[0,1],"Air Bakoman":[0,1],"Tanjung Begelung":[0,1],"Tekad":[0,1],"Pulau Panggung":[0,1],"Kemuning":[1,0],"Sinar Mulyo":[0,1],"Way Ilahan":[0,1]},"Gisting":{"Gisting Permai":[0,1],"Purwodadi":[0,1],"Campang":[0,1],"Gisting Bawah":[0,1],"Gisting Atas":[0,1],"Kuta Dalom":[0,1],"Banjar Manis":[1,0],"Landbaw":[0,1],"Sidokaton":[0,1]},"Semaka":{"Kanoman":[0,1],"Sukaraja":[0,1],"Sedayu":[1,0],"Tulung Asahan":[0,1],"Bangun Rejo":[0,1],"Kacapura":[1,0],"Sidodadi":[0,1],"Sidomulyo":[0,1],"Sudimoro":[1,0],"Karang Agung":[1,0],"Karang Rejo":[0,1],"Way Kerap":[1,0]},"Kota Agung Timur":{"Kampung Baru":[1,0],"Menggala":[0,1],"Teba":[0,1],"Batu Kramat":[0,1],"Kerta":[0,1],"Mulang Maya":[0,1],"Tanjung Jati":[0,1],"Umbul Buah":[0,1],"Kagungan":[1,0],"Sukabanjar":[1,0]},"Air Naningan":{"Margomulyo":[1,0],"Way Harong":[0,1],"Air Kubang":[0,1],"Batu Tegi":[0,1],"Datar Lebuay":[0,1],"Sidomulyo":[0,1],"Sinar Jawa":[0,1],"Sinar Sekampung":[0,1],"Air Naningan":[0,1],"Karang Sari":[0,1]},"Talang Padang":{"Suka Merindu":[0,1],"Talang Sepuh":[1,0],"Kejayaan":[0,1],"Negeri Agung":[0,1],"Sukarame":[0,1],"Banjar Sari":[0,1],"Kalibening":[1,0],"Suka Bumi":[0,1],"Way Halom":[0,1],"Banding Agung":[0,1],"Sinar Betung":[0,1],"Suka Bandung":[0,1],"Sinar Petir":[0,1],"Singosari":[0,1]},"Wonosobo":{"Padang Ratu":[0,1],"Kalisari":[0,1],"Dadirejo":[0,1],"Dadimulyo":[0,1],"Dadisari":[0,1],"Kalirejo":[1,0],"Wonosobo":[0,1]},"Kota Agung":{"Pardasuka":[0,1],"Terdana":[0,1],"Penanggungan":[0,1],"Kota Agung":[1,0]},"Cukuh Balak":{"Way Rilau":[0,1],"Kacamarga":[0,1],"Putih Doh":[0,1],"Banjar Negeri":[0,1],"Kubulangka":[1,0],"Tengor":[0,1],"Banjar Manis":[0,1],"Pampangan":[0,1],"Tanjung Betuah":[0,1],"Gedung":[1,0],"Suka Padang":[0,1],"Sukaraja":[0,1]},"Gunung Alip":{"Banjar Negeri":[0,1],"Pariaman":[0,1],"Kedaloman":[0,1],"Sukabanjar":[0,1],"Sukamernah":[0,1],"Sukaraja":[0,1],"Way Halom":[1,0],"Banjar Agung":[0,1]},"Kota Agung Barat":{"Kesugihan":[0,1],"Kalimiring":[0,1],"Kanyangan":[1,0],"Way Gelang":[0,1],"Kandang Besi":[1,0]},"Pugung":{"Tanjung Kemala":[0,1],"Binjai Wangi":[0,1],"Rantau Tijang":[1,0],"Sukajadi":[0,1],"Banjar Agung Ilir":[0,1],"Tanjung Agung":[0,1],"Tanjung Heran":[0,1],"Way Pring":[0,1],"Babakan":[1,0],"Tangkit Serdang":[0,1]},"Sumberejo":{"Simpang Kanan":[0,1],"Dadapan":[0,1],"Sidomulyo":[0,1],"Sumber Rejo":[0,1]},"Pematang Sawa":{"Pesanguan":[0,1],"Tampang Muda":[0,1],"Kaur Gading":[0,1],"Martanda":[0,1],"Tanjungan":[0,1],"Guring":[0,1]},"Kelumbayan":{"Napal":[1,0],"Negeri Kelumbayan":[0,1],"Kiluan Negeri":[0,1]},"Bulok":{"Banjarmasin":[1,0],"Pematang Nebak":[0,1],"Napal":[0,1],"Suka Agung":[1,0],"Suka Agung Barat":[0,1],"Sukamara":[1,0],"Sukanegara":[0,1]},"Limau":{"Banjar Agung":[0,1],"Tegineneng":[0,1],"Badak":[0,1],"Kuripan":[0,1]},"Kelumbayan Barat":{"Sidoharjo":[0,1],"Purwosari":[0,1],"Batu Patah":[0,1],"Marga Mulya":[1,0],"Merbau":[0,1]},"Bandar Negeri Semuong":{"Negeri Agung":[0,1],"Simpang Bayur":[0,1]}},"Pesawaran":{"Way Khilau":{"Gunung Sari":[1,0],"Kota Jawa":[1,0],"Mada Jaya":[1,0],"Kubu Batu":[0,1],"Suka Jaya":[0,1],"Padang Cermin":[1,0],"Penengahan":[1,0],"Bayas Jaya":[0,1],"Tanjung Rejo":[1,0],"Tanjung Kerta":[1,0]},"Padang Cermin":{"Khepong Jaya":[0,1],"Padang Cermin":[1,0],"Trimulyo":[0,1],"Hanau Berak":[0,1],"Banjaran":[0,1],"Gayau":[0,1],"Sanggi":[1,0],"Dantar":[0,1],"Durian":[0,1],"Tambangan":[0,1],"Way Urang":[1,0]},"Tegineneng":{"Kresno Widodo":[1,0],"Trimulyo":[0,1],"Bumi Agung":[0,1],"Sriwedari":[0,1],"Margo Mulyo":[0,1],"Gunung Sugih Baru":[0,1],"Negara Ratu Wates":[0,1],"Rejo Agung":[0,1],"Batang Hari Ogan":[0,1],"Gerning":[1,0],"Kejadian":[0,1],"Gedung Gumanti":[1,0],"Kota Agung":[0,1],"Margo Rejo":[1,0],"Panca Bakti":[0,1],"Sinarjati":[0,1]},"Gedong Tataan":{"Kutoarjo":[1,0],"Padang Ratu":[0,2],"Negeri Sakti":[0,1],"Bogorejo":[0,1],"Pampangan":[0,1],"Bagelen":[0,1],"Kebagusan":[0,1],"Bernung":[1,0],"Gedung Tataan":[1,0],"Sukadadi":[0,1],"Sukaraja":[0,1],"Kurungan Nyawa":[0,1],"Way Layap":[0,1],"Suka Banjar":[0,1],"Cipadang":[0,1],"Karang Anyar":[0,1],"Sungai Langka":[0,1],"Taman Sari":[0,1],"Wiyono":[0,1]},"Way Lima":{"Paguyuban":[0,1],"Banjar Negeri":[0,1],"Pekondoh":[0,1],"Baturaja":[0,1],"Padang Manis":[1,1],"Sindang Garut":[1,0],"Gunung Rejo":[0,1],"Way Harong":[0,1],"Kota Dalam":[1,0],"Sidodadi":[1,0],"Cimanuk":[1,0],"Sukamandi":[0,1],"Tanjung Agung":[0,1]},"Marga Punduh":{"Pekon Ampai":[0,1],"Maja":[0,1],"Kampung Baru":[0,1],"Penyandingan":[0,1],"Kekatang":[1,0],"Kunyaian":[0,1],"Sukajaya Punduh":[1,0]},"Negeri Katon":{"Negeri Katon":[0,2],"Rowo Rejo":[0,1],"Halangan Ratu":[0,1],"Purworejo":[0,1],"Kali Rejo":[0,1],"Lumbirejo":[0,1],"Pujodadi":[0,1],"Tresno Maju":[0,1],"Bangun Sari":[0,1],"Tri Rahayu":[0,1],"Pujo Rahayu":[0,1],"Pejambon":[1,0],"Ponco Kresno":[1,0],"Sidomulyo":[1,0],"Negeri Ulangan Jaya":[0,1],"Grujugan Baru":[0,1],"Karang Rejo":[0,1],"Tanjung Rejo":[1,0],"Kagungan Ratu":[0,1],"Sinar Bandung":[0,1]},"Kedondong":{"Pesawaran":[0,1],"Kedondong":[0,1],"Gunung Sugih":[0,1],"Teba Jawa":[0,1],"Way Kepayang":[0,1],"Babakan Loa":[0,1],"Harapan Jaya":[0,1],"Sinar Harapan":[0,1],"Suka Maju":[0,1],"Tempel Rejo":[1,0]},"Teluk Pandan":{"Batu Menyan":[0,1],"Hurun":[0,1],"Sidodadi":[0,1],"Hanura":[0,1],"Sukajaya Lempasing":[0,1],"Gebang":[0,1],"Munca":[0,1]},"Punduh Pidada":{"Suka Maju":[0,1],"Batu Raja":[0,1],"Bawang":[0,1],"Pagar Jaya":[0,1]},"Way Ratai":{"Mulyo Sari":[0,1],"Pesawaran Indah":[0,1],"Bunut":[0,1],"Gunung Rejo":[0,1],"Kalirejo":[0,1],"Poncorejo":[0,1],"Sumber Jaya":[0,1],"Wates Way Ratai":[1,0]}},"Metro":{"Metro Barat":{"Mulyosari":[1,0],"Ganjar Agung":[0,1],"Ganjar Asri":[0,1],"Mulyojati":[0,1]},"Metro Pusat":{"Hadimulyo Barat":[0,1],"Hadimulyo Timur":[1,0],"Metro":[0,1],"Yosu Mulyo":[0,1]},"Metro Timur":{"Tejosari":[0,1],"Yosodadi":[0,1],"Iring Mulyo":[0,1],"Tejo Agung":[0,1]},"Metro Utara":{"Banjarsari":[0,1],"Purwoasri":[0,1],"Karangrejo":[1,0]},"Metro Selatan":{"Margodadi":[0,1],"Margorejo":[0,1],"Rejomulyo":[1,0],"Sumber Sari Bantul":[1,1]}},"Pesisir Barat":{"Ngambur":{"Negeri Ratu Ngambur":[0,1],"Pekon Mon":[0,1],"Suka Banjar":[0,1],"Gedung Cahya Kuningan":[0,1],"Suka Negara":[0,1],"Sumber Agung":[1,1]},"Krui Selatan":{"Padang Haluan":[0,1],"Balai Kencana":[0,1],"Suka Jadi":[0,1],"Mandiri Sejati":[0,1],"Pemerihan":[0,1],"Way Suluh":[0,1],"Padang Raya":[0,1],"Way Napal":[0,1],"Walur":[1,0]},"Karya Penggawa":{"Way Sindi":[0,1],"Penggawa V Tengah":[0,1],"Way Nukak":[0,1],"Menyancang":[0,1],"Laay":[0,1],"Penengahan":[0,1],"Penggawa V Ulu":[0,1],"Tembakak Way Sindi":[0,1],"Way Sindi Hanuan":[1,0]},"Bangkunat":{"Pagar Bukit":[0,1],"Tanjung Rejo":[0,1],"Sumberejo":[0,1],"Tanjung Kemala":[0,1],"Suka Marga":[0,1],"Penyandingan":[0,1],"Kota Jawa":[0,1],"Pemerihan":[0,1],"Suka Negeri":[1,0]},"Lemong":{"Pagar Dalam":[0,1],"Sukamulya":[0,1],"Lemong":[0,1],"Malaya":[0,1],"Bambang":[0,1],"Parda Haga":[0,1],"Way Batang":[1,0]},"Pesisir Selatan":{"Way Jambu":[0,1],"Tanjung Raya":[0,1],"Ulok Manik":[0,1],"Paku Negara":[0,1],"Marang":[1,0],"Tanjung Setia":[0,1]},"Pesisir Utara":{"Walur":[0,1],"Way Narta":[1,0],"Batu Raja":[0,1]},"Ngaras":{"Padang Dalam":[0,1],"Kota Batu":[0,1],"Sukarame":[1,0],"Mulang Maya":[0,1]},"Pesisir Tengah":{"Suka Negara":[0,1],"Seray":[1,0],"Rawas":[0,1],"Way Redak":[0,1]},"Way Krui":{"Banjar Agung":[0,1],"Gunung Kemala":[0,1],"Penggawa Lima":[0,1],"Penggawa V Ilir":[0,1],"Ulu Krui":[1,0],"Suka Baru":[0,1]},"Pulau Pisang":{"Pekon Lok":[0,1],"Sukadana":[0,1],"Labuhan":[0,1],"Pasar Pulau Pisang":[0,1]}}},"Bed Dryer":{"Lampung Barat":{"Bandar Negeri Suoh":{"Suoh":[1,0],"Srimulyo":[1,0]},"Suoh":{"Tugu Ratu":[1,0]}},"Lampung Selatan":{"Ketapang":{"Bangunrejo":[0,1],"Legundi":[1,0],"Pematang Pasir":[0,1],"Sumur":[1,0],"Taman Sari":[0,1]},"Tanjung Sari":{"Wawasan":[0,1],"Bangun Sari":[0,1],"Kertosari":[0,1],"Mulyosari":[1,0]},"Way Panji":{"Sidoharjo":[0,1]},"Natar":{"Haduyang":[1,0],"Suka Damai":[1,0],"Tanjung Sari":[0,1],"Bandarejo":[1,0]},"Tanjung Bintang":{"Kaliasin":[1,0]},"Kalianda":{"Gunung Terang":[0,1],"Tajimalela":[0,1]},"Katibung":{"Tanjungan":[0,1]},"Palas":{"Bumi Daya":[1,0]},"Candipuro":{"Trimomukti":[0,1],"Titiwangi":[0,1]},"Sidomulyo":{"Talang Baru":[0,1],"Seloretno":[0,1]},"Penengahan":{"Gandri":[0,1],"Klaten":[0,1]},"Jati Agung":{"Jati Mulyo":[0,1],"Marga Agung":[0,1]},"Sragi":{"Kedaung":[0,1],"Marga Jasa":[1,0]}},"Lampung Tengah":{"Terbanggi Besar":{"Bandar Jaya Timur":[0,1],"Karang Endah":[0,1],"Nambah Dadi":[0,1],"Bandar Jaya Barat":[0,1]},"Bumi Ratu Nuban":{"Bulu Sari":[1,0],"Suka Jadi":[0,1]},"Anak Tuha":{"Bumi Aji":[0,1]},"Seputih Raman":{"Rejo Asri":[0,1],"Rukti Endah":[0,1],"Rama Dewa":[0,1]},"Gunung Sugih":{"Gunung Sari":[0,1],"Buyut Udik":[0,1],"Gunung Sugih":[0,1],"Komering Putih":[0,1],"Seputih Jaya":[0,1]},"Seputih Agung":{"Gayau Sakti":[0,1],"Bumi Kencana":[0,1]},"Bekri":{"Kesuma Dadi":[0,1]},"Seputih Surabaya":{"Mataram Ilir":[0,1]},"Way Pangubuan":{"Banjar Rejo":[0,1]},"Bangun Rejo":{"Sido Dadi":[0,1],"Sido Rejo":[0,1]},"Seputih Banyak":{"Setia Bhakti":[0,1],"Sanggar Buana":[0,1],"Tanjung Harapan":[0,1]},"Trimurjo":{"Tempuran":[0,1],"Purwodadi":[0,1],"Pujo Kerto":[0,1]},"Sendang Agung":{"Sendang Baru":[0,1]},"Rumbia":{"Restu Baru":[0,1]}},"Tanggamus":{"Pulau Panggung":{"Gunung Meraksa":[0,1]},"Kota Agung Timur":{"Kampung Baru":[0,1]},"Pugung":{"Banjar Agung Udik":[0,1]},"Semaka":{"Sudimoro":[1,0],"Sri Kuncoro":[1,0]},"Wonosobo":{"Wonosobo":[1,0]}},"Lampung Timur":{"Pekalongan":{"Ganti Warno":[0,1]},"Marga Tiga":{"Gedungwani Timur":[0,1]},"Gunung Pelindung":{"Nibung":[0,1]},"Bandar Sribhawono":{"Bandar Agung":[0,1]},"Bumi Agung":{"Donomulyo":[0,1]},"Jabung":{"Adi Luhur":[0,1],"Asahan":[0,1]},"Waway Karya":{"Karang Anom":[0,1]},"Sukadana":{"Sukadana":[1,0]},"Way Jepara":{"Braja Caka":[1,0]},"Pasir Sakti":{"Sumur Kucing":[0,1]},"Raman Utara":{"Rama Puja":[0,1]},"Purbolinggo":{"Taman Asri":[0,1],"Taman Cari":[1,0]},"Melinting":{"Tebing":[0,1]},"Mataram Baru":{"Teluk Dalem":[0,1]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Pesawaran":{"Way Khilau":{"Gunung Sari":[0,1]},"Tegineneng":{"Trimulyo":[1,0],"Gedung Gumanti":[0,1]},"Punduh Pidada":{"Batu Raja":[0,1]},"Negeri Katon":{"Kagungan Ratu":[1,0]},"Way Ratai":{"Gebang":[1,0]}},"Mesuji":{"Rawa Jitu Utara":{"Panggung Jaya":[0,1],"Sidang Bandar Anom":[0,1],"Sidang Kurnia Agung":[1,0],"Sidang Way Puji":[0,1],"Sungai Buaya":[0,1]},"Mesuji Timur":{"Pangkal Mas Jaya":[0,1],"Pangkal Mas":[0,1],"Tanjung Mas Makmur":[0,1]},"Way Serdang":{"Buko Poso":[0,1]},"Mesuji":{"Tanjung Serayan":[0,1]}},"Lampung Utara":{"Kotabumi Utara":{"Madukoro":[0,1],"Sawo Jajar":[0,1],"Wono Marto":[1,0]},"Abung Selatan":{"Gilih Sukanegeri":[0,1],"Abung Jayo":[0,1]},"Abung Timur":{"Bumi Jaya":[1,0],"Panaragan Timur":[0,1]},"Sungkai Barat":{"Cahaya Mas":[1,0]},"Kotabumi Selatan":{"Mulang Maya":[1,0]},"Blambangan Pagar":{"Tanjung Iman":[0,1]}},"Metro":{"Metro Utara":{"Banjarsari":[0,1]}},"Pesisir Barat":{"Pesisir Selatan":{"Marang":[2,0]}},"Pringsewu":{"Ambarawa":{"Sumber Agung":[0,1],"Tanjung Anom":[0,1]},"Gading Rejo":{"Mataram":[1,0],"Tambah Rejo Barat":[1,0]}},"Tulang Bawang Barat":{"Tumijajar":{"Sumber Rejo":[0,1]},"Gunung Terang":{"Setia Bumi":[0,1]},"Way Kenanga":{"Indraloka Ii":[0,1]},"Gunung Agung":{"Dwikora Jaya":[0,1]},"Tulang Bawang Udik":{"Kagungan Ratu Agung":[0,1]}},"Tulang Bawang":{"Banjar Baru":{"Bawang Sakti Jaya":[0,1]},"Rawa Jitu Selatan":{"Hargo Mulyo":[0,1],"Wono Agung":[1,0]},"Rawa Pitu":{"Andalas Cermin":[0,1]},"Banjar Agung":{"Moris Jaya":[0,1]},"Rawa Jitu Timur":{"Bumi Dipasena Utama":[0,1]},"Banjar Margo":{"Tri Tunggal Jaya":[0,1]}},"Way Kanan":{"Buay Bahuga":{"Nuar Maju":[2,0]},"Pakuan Ratu":{"Serupa Indah":[0,1]},"Gunung Labuhan":{"Way Tuba":[0,1]}}},"Rice Milling Unit":{"Way Kanan":{"Banjit":{"Argomulyo":[0,1],"Menanga Siamang":[0,1]},"Bumi Agung":{"Bumi Agung":[0,1]},"Blambangan Umpu":{"Bumi Baru":[0,1]},"Umpu Semenguk":{"Bumi Ratu":[0,1]},"Pakuan Ratu":{"Karang Agung":[0,1]},"Bahuga":{"Tulang Bawang":[0,1]},"Way Tuba":{"Way Tuba":[0,1]}},"Lampung Tengah":{"Punggur":{"Asto Mulyo":[0,1]},"Terbanggi Besar":{"Bandar Jaya Timur":[0,1],"Terbanggi Besar":[0,1]},"Bumi Ratu Nuban":{"Bulu Sari":[0,1],"Suka Jadi":[0,1]},"Seputih Agung":{"Gayau Sakti":[0,2]},"Padang Ratu":{"Karang Sari":[0,1]},"Gunung Sugih":{"Komering Putih":[0,1]},"Seputih Raman":{"Rukti Endah":[0,1],"Rama Dewa":[0,1]},"Sendang Agung":{"Sendang Rejo":[0,1]},"Bangun Rejo":{"Sido Mulyo":[0,1],"Sido Rejo":[0,1]},"Kalirejo":{"Sri Dadi":[0,1]},"Pubian":{"Tanjung Rejo":[0,1]}},"Tanggamus":{"Wonosobo":{"Bandar Kejadian":[0,1],"Banjar Sari":[0,1],"Wonosobo":[0,1]},"Ulu Belu":{"Pagar Alam":[0,1]},"Gisting":{"Purwodadi":[0,1]},"Talang Padang":{"Suka Merindu":[0,1]},"Pulau Panggung":{"Way Ilahan":[0,1]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,1]},"Pagelaran":{"Candi Retno":[0,1]},"Gading Rejo":{"Gading Rejo Timur":[0,1]},"Pringsewu":{"Margakaya":[0,1]},"Ambarawa":{"Sumber Agung":[0,1]}},"Lampung Timur":{"Batanghari":{"Banjarejo":[0,1],"Batangharjo":[0,1]},"Braja Selebah":{"Braja Mulya":[0,1],"Braja Harjosari":[0,1]},"Way Jepara":{"Braja Dewa":[0,1],"Labuhan Ratu Ii":[0,1]},"Pekalongan":{"Gondangrejo":[0,1],"Siraman":[0,1]},"Sekampung Udik":{"Gunung Agung":[0,1]},"Mataram Baru":{"Kebon Damar":[0,1],"Rajabasa Baru":[0,1],"Teluk Dalem":[0,1],"Way Areng":[0,1]},"Labuhan Maringgai":{"Maringgai":[0,1],"Margasari":[0,1]},"Jabung":{"Mekar Jaya":[0,1]},"Waway Karya":{"Mekar Karya":[0,1],"Sumber Jaya":[0,1]},"Marga Tiga":{"Negeri Tua":[0,1]},"Sukadana":{"Pasar Sukadana":[0,1],"Sukadana Selatan":[0,1]},"Labuhan Ratu":{"Rajabasa Lama":[0,1]},"Raman Utara":{"Raman Endra":[0,1],"Restu Rahayu":[0,1],"Rama Puja":[0,1]},"Sekampung":{"Sidodadi":[0,1]},"Bandar Sribhawono":{"Sripendowo":[0,1]},"Purbolinggo":{"Taman Asri":[0,2],"Taman Cari":[0,1],"Toto Harjo":[0,1]},"Melinting":{"Tebing":[0,1]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1]},"Simpang Pematang":{"Harapan Jaya":[0,1],"Margo Makmur":[0,1]},"Way Serdang":{"Kebun Dalam":[0,1],"Labuhan Makmur":[0,1]},"Rawa Jitu Utara":{"Panggung Jaya":[0,1],"Sidang Sido Rahayu":[0,1],"Sidang Way Puji":[0,1],"Sungai Buaya":[0,1]},"Mesuji Timur":{"Pangkal Mas Jaya":[0,1],"Pangkal Mas":[0,1],"Tanjung Mas Makmur":[0,1],"Tanjung Mas Rejo":[0,3]},"Mesuji":{"Tanjung Serayan":[0,1]}},"Lampung Selatan":{"Way Sulan":{"Banjarsari":[0,1],"Karang Pucung":[0,1]},"Palas":{"Bumi Restu":[0,1],"Palas Pasemah":[0,1]},"Natar":{"Bumi Sari":[0,1],"Rulung Sari":[0,1]},"Penengahan":{"Gandri":[0,1],"Klaten":[0,1],"Pisang":[0,1],"Penengahan":[0,1],"Taman Baru":[0,1]},"Jati Agung":{"Jati Mulyo":[0,2],"Marga Agung":[0,1]},"Sragi":{"Kedaung":[0,2],"Marga Jasa":[0,1],"Sukapura":[0,1]},"Ketapang":{"Ketapang":[0,1],"Legundi":[0,1],"Sidoasih":[0,1],"Sumur":[0,1],"Taman Sari":[0,1]},"Tanjung Sari":{"Mulyosari":[0,1]},"Candipuro":{"Rawa Selapan":[0,1],"Titiwangi":[0,1]},"Tanjung Bintang":{"Rejomulyo":[0,1]},"Kalianda":{"Taman Agung":[0,1],"Wai Lubuk":[0,1]},"Merbau Mataram":{"Talang Jawa":[0,1]}},"Tulang Bawang Barat":{"Tumijajar":{"Daya Sakti":[0,1],"Gunung Timbul":[0,1]},"Tulang Bawang Udik":{"Gading Kencana":[0,1],"Karta Tanjung Selamat":[0,2],"Marga Kencana":[0,1]}},"Pesawaran":{"Way Khilau":{"Gunung Sari":[0,1],"Kota Jawa":[0,1],"Tanjung Kerta":[0,1]},"Padang Cermin":{"Khepong Jaya":[0,1]},"Way Lima":{"Paguyuban":[0,1],"Tanjung Agung":[0,1]},"Marga Punduh":{"Pekon Ampai":[0,1]},"Negeri Katon":{"Sinar Bandung":[0,1]}},"Tulang Bawang":{"Rawa Jitu Selatan":{"Hargo Rejo":[0,1]},"Gedung Aji Baru":{"Setia Tama":[0,1]},"Banjar Margo":{"Sumber Makmur":[0,1]}},"Lampung Utara":{"Abung Tengah":{"Gunung Besar":[0,1],"Negla Sari":[0,1],"Subik":[0,1]},"Blambangan Pagar":{"Jagang":[0,1],"Pagar":[0,1],"Tanjung Iman":[0,1]},"Sungkai Selatan":{"Ketapang":[0,1]},"Kotabumi Selatan":{"Kota Alam":[0,1]},"Abung Timur":{"Penagan Ratu":[0,1],"Sidomukti":[0,1],"Surakarta":[0,1]},"Kotabumi Utara":{"Wono Marto":[0,1]}},"Pesisir Barat":{"Ngambur":{"Muara Tembulih":[0,2],"Negeri Ratu Ngambur":[0,1],"Sumber Agung":[0,1]},"Bangkunat":{"Pagar Bukit Induk":[0,1]},"Krui Selatan":{"Walur":[0,1]}},"Metro":{"Metro Selatan":{"Sumber Sari Bantul":[0,1]},"Metro Pusat":{"Yosu Mulyo":[0,1]}},"Lampung Barat":{"Sukau":{"Tanjung Raya":[0,1]}}},"Pakan Ternak (Mesin Pencacah)":{"Tulang Bawang":{"Gedung Aji":{"Aji Jaya Knpi":[0,1]},"Penawar Tama":{"Boga Tama":[0,1]},"Rawa Pitu":{"Duto Yoso Mulyo":[0,1]},"Gedung Aji Baru":{"Makartitama":[0,1]},"Banjar Baru":{"Panca Karsa Purna Jaya":[0,1]},"Banjar Margo":{"Penawar Jaya":[0,1],"Tri Tunggal Jaya":[0,1]}},"Lampung Tengah":{"Punggur":{"Asto Mulyo":[0,2],"Badran Sari":[0,1]},"Terbanggi Besar":{"Bandar Jaya Timur":[0,1],"Terbanggi Besar":[0,1]},"Anak Ratu Aji":{"Bandar Putih Tua":[0,1]},"Bumi Nabung":{"Bumi Nabung Baru":[0,1]},"Seputih Mataram":{"Bumi Setia Mataram":[0,1]},"Seputih Agung":{"Gayau Sakti":[0,2]},"Gunung Sugih":{"Gunung Sugih":[0,1],"Komering Putih":[0,1],"Seputih Jaya":[0,1]},"Bangun Rejo":{"Mekar Jaya":[0,1]},"Padang Ratu":{"Mojokerto":[0,1],"Surabaya":[0,1]},"Pubian":{"Negeri Kepayungan":[0,1],"Padang Rejo":[0,1],"Sinar Negeri":[0,1],"Tanjung Kemala":[0,1]},"Seputih Raman":{"Rama Dewa":[0,2],"Ratna Chaton":[0,1]},"Sendang Agung":{"Sendang Mulyo":[0,3]},"Kalirejo":{"Sri Dadi":[0,1]}},"Lampung Selatan":{"Sragi":{"Bandar Agung":[0,1],"Kedaung":[0,2],"Marga Jasa":[0,1],"Sukapura":[0,1]},"Palas":{"Bangunan":[0,1]},"Way Sulan":{"Banjarsari":[0,1],"Karang Pucung":[0,1]},"Penengahan":{"Gandri":[0,1],"Klaten":[0,1],"Penengahan":[0,1],"Tanjung Heran":[0,1]},"Jati Agung":{"Jati Mulyo":[0,3],"Marga Agung":[0,1],"Sidodadi Asri":[0,1]},"Ketapang":{"Ketapang":[0,1],"Sumur":[0,1],"Taman Sari":[0,2]},"Kalianda":{"Merak Belantung":[0,1]},"Tanjung Bintang":{"Rejomulyo":[0,1]},"Natar":{"Rulung Helok":[0,1],"Rulung Sari":[0,1]},"Merbau Mataram":{"Talang Jawa":[0,1],"Triharjo":[0,1]},"Candipuro":{"Titiwangi":[0,1]}},"Tanggamus":{"Wonosobo":{"Bandar Kejadian":[0,1],"Pekon Balak":[0,1],"Wonosobo":[0,1]},"Ulu Belu":{"Datarajan":[0,1]},"Gisting":{"Gisting Permai":[0,1]},"Kota Agung Timur":{"Kampung Baru":[0,1]},"Air Naningan":{"Margomulyo":[0,2]},"Talang Padang":{"Suka Merindu":[0,1]},"Semaka":{"Way Kerap":[0,1]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,1],"Totokarto":[0,1]},"Pagelaran":{"Gumuk Mas":[0,1]},"Sukoharjo":{"Keputran":[0,1]},"Banyumas":{"Mulyo Rejo":[0,1]},"Pringsewu":{"Pringsewu Utara":[0,1]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1]},"Simpang Pematang":{"Harapan Jaya":[0,1],"Margo Makmur":[0,1],"Simpang Mesuji":[0,1]},"Way Serdang":{"Labuhan Makmur":[0,1]},"Mesuji Timur":{"Pangkal Mas":[0,1],"Tanjung Mas Makmur":[0,1],"Tanjung Mas Rejo":[0,1]},"Rawa Jitu Utara":{"Sidang Way Puji":[0,1],"Sungai Buaya":[0,1]}},"Way Kanan":{"Banjit":{"Bonglai":[0,1]},"Blambangan Umpu":{"Bumi Baru":[0,1]},"Pakuan Ratu":{"Bumi Mulya":[0,2]},"Baradatu":{"Tiuh Balak":[0,1]}},"Lampung Timur":{"Way Jepara":{"Braja Dewa":[0,1],"Sri Rejosari":[0,1],"Sumur Bandung":[0,1]},"Braja Selebah":{"Braja Harjosari":[0,1]},"Batanghari":{"Bumi Harjo":[0,1]},"Bumi Agung":{"Bumi Tinggi":[0,2]},"Pekalongan":{"Ganti Warno":[0,1],"Jojog":[0,1]},"Marga Sekampung":{"Giri Mulyo":[0,1],"Gunung Mas":[0,1]},"Mataram Baru":{"Kebon Damar":[0,1],"Rajabasa Baru":[0,1],"Way Areng":[0,1]},"Metro Kibang":{"Margasari":[0,1]},"Labuhan Maringgai":{"Margasari":[0,1]},"Sukadana":{"Mataram Marga":[0,1],"Pasar Sukadana":[0,2]},"Pasir Sakti":{"Mulyo Sari":[0,1]},"Waway Karya":{"Ngesti Karya":[0,1],"Sumber Jaya":[0,1]},"Raman Utara":{"Rama Puja":[0,2]},"Bandar Sribhawono":{"Srimenanti":[0,2]},"Purbolinggo":{"Taman Asri":[0,2]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Lampung Utara":{"Abung Surakarta":{"Bumi Restu":[0,1],"Tatakarya":[0,1]},"Abung Tengah":{"Gunung Besar":[0,1],"Negla Sari":[0,1]},"Blambangan Pagar":{"Jagang":[0,1],"Pagar":[0,1],"Tanjung Iman":[0,1]},"Kotabumi Selatan":{"Kota Alam":[0,1]},"Abung Timur":{"Penagan Ratu":[0,1]}},"Pesawaran":{"Tegineneng":{"Kresno Widodo":[0,1]},"Gedong Tataan":{"Kutoarjo":[0,1],"Sungai Langka":[0,1],"Taman Sari":[0,1],"Wiyono":[0,1]},"Way Khilau":{"Mada Jaya":[0,1],"Tanjung Kerta":[0,1]},"Padang Cermin":{"Sanggi":[0,1]},"Negeri Katon":{"Sinar Bandung":[0,1]},"Kedondong":{"Suka Maju":[0,1],"Tempel Rejo":[0,1]},"Way Lima":{"Tanjung Agung":[0,1]}},"Tulang Bawang Barat":{"Tulang Bawang Tengah":{"Mekar Asri":[0,1],"Mulya Kencana":[0,1],"Pulung Kencana":[0,1]},"Tumijajar":{"Sumber Rejo":[0,1]}},"Pesisir Barat":{"Krui Selatan":{"Padang Haluan":[0,1]},"Ngambur":{"Pekon Mon":[0,1]}},"Bandar Lampung":{"Rajabasa":{"Rajabasa Jaya":[0,2]},"Sukabumi":{"Way Laga":[0,1]}}},"Hammer Mill":{"Lampung Tengah":{"Punggur":{"Asto Mulyo":[0,2],"Badran Sari":[0,1]},"Terbanggi Besar":{"Bandar Jaya Timur":[0,1]},"Anak Ratu Aji":{"Bandar Putih Tua":[0,1]},"Way Pangubuan":{"Candi Rejo":[0,1]},"Seputih Mataram":{"Bumi Setia Mataram":[0,1]},"Seputih Agung":{"Gayau Sakti":[0,1]},"Gunung Sugih":{"Gunung Sugih":[0,1],"Komering Putih":[0,1],"Seputih Jaya":[0,1]},"Bangun Rejo":{"Mekar Jaya":[0,1]},"Padang Ratu":{"Mojokerto":[0,1],"Surabaya":[0,1]},"Pubian":{"Negeri Kepayungan":[0,1],"Padang Rejo":[0,1]},"Seputih Raman":{"Rejo Basuki":[0,1],"Rama Dewa":[0,2],"Ratna Chaton":[0,1]},"Rumbia":{"Restu Baru":[0,1]},"Sendang Agung":{"Sendang Mulyo":[0,2]}},"Lampung Selatan":{"Sragi":{"Bandar Agung":[0,1],"Kedaung":[0,2],"Marga Jasa":[0,1],"Sukapura":[0,1]},"Way Sulan":{"Banjarsari":[0,1],"Karang Pucung":[0,1]},"Penengahan":{"Gandri":[0,1],"Klaten":[0,1],"Penengahan":[0,1],"Tanjung Heran":[0,1]},"Jati Agung":{"Jati Mulyo":[0,2],"Margo Lestari":[0,1],"Marga Agung":[0,1],"Sidodadi Asri":[0,1]},"Ketapang":{"Ketapang":[0,2],"Pematang Pasir":[0,1],"Taman Sari":[0,2]},"Kalianda":{"Merak Belantung":[0,1]},"Palas":{"Palas Pasemah":[0,2],"Palas Jaya":[0,1]},"Tanjung Bintang":{"Rejomulyo":[0,1]},"Natar":{"Rulung Helok":[0,1]},"Merbau Mataram":{"Talang Jawa":[0,1],"Triharjo":[0,1]},"Candipuro":{"Titiwangi":[0,1]}},"Tanggamus":{"Wonosobo":{"Bandar Kejadian":[0,1],"Pekon Balak":[0,1]},"Pulau Panggung":{"Gunung Meraksa":[0,1]},"Semaka":{"Kanoman":[0,1],"Tugu Papak":[0,1],"Way Kerap":[0,1]},"Kota Agung Timur":{"Kampung Baru":[0,1]},"Air Naningan":{"Margomulyo":[0,1]},"Talang Padang":{"Suka Merindu":[0,1]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,1]},"Pagelaran":{"Gumuk Mas":[0,1]},"Gading Rejo":{"Kediri":[0,1]},"Pringsewu":{"Pringsewu Utara":[0,1]},"Ambarawa":{"Sumber Agung":[0,1]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1],"Mekar Sari":[0,1]},"Way Serdang":{"Gedung Boga":[0,1],"Labuhan Makmur":[0,1]},"Simpang Pematang":{"Harapan Jaya":[0,1],"Margo Makmur":[0,1],"Simpang Mesuji":[0,1]},"Mesuji Timur":{"Pangkal Mas":[0,1],"Tanjung Mas Makmur":[0,1],"Tanjung Mas Rejo":[0,1]},"Rawa Jitu Utara":{"Sidang Way Puji":[0,1],"Sungai Buaya":[0,1]}},"Tulang Bawang":{"Penawar Tama":{"Boga Tama":[0,1]},"Rawa Pitu":{"Duto Yoso Mulyo":[0,1]},"Gedung Aji Baru":{"Makartitama":[0,1]},"Banjar Baru":{"Panca Karsa Purna Jaya":[0,1]},"Banjar Margo":{"Tri Tunggal Jaya":[0,1]},"Dente Teladas":{"Way Dente":[0,1]}},"Lampung Timur":{"Way Jepara":{"Braja Dewa":[0,1],"Sri Rejosari":[0,1],"Sumur Bandung":[0,1]},"Braja Selebah":{"Braja Harjosari":[0,1]},"Batanghari":{"Bumi Harjo":[0,1]},"Bumi Agung":{"Bumi Tinggi":[0,2]},"Batanghari Nuban":{"Gunung Tiga":[0,1]},"Marga Sekampung":{"Giri Mulyo":[0,1],"Gunung Mas":[0,1]},"Pekalongan":{"Jojog":[0,1]},"Mataram Baru":{"Kebon Damar":[0,1],"Rajabasa Baru":[0,1],"Way Areng":[0,1]},"Metro Kibang":{"Margasari":[0,1]},"Labuhan Maringgai":{"Margasari":[0,1]},"Sukadana":{"Mataram Marga":[0,1],"Pasar Sukadana":[0,2]},"Jabung":{"Negara Batin":[0,1]},"Pasir Sakti":{"Mulyo Sari":[0,1]},"Waway Karya":{"Ngesti Karya":[0,1],"Sumber Jaya":[0,1]},"Sekampung Udik":{"Pugung Raharjo":[0,1]},"Raman Utara":{"Rama Puja":[0,2]},"Bandar Sribhawono":{"Srimenanti":[0,2]},"Purbolinggo":{"Taman Asri":[0,2]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Way Kanan":{"Blambangan Umpu":{"Bumi Baru":[0,1]},"Pakuan Ratu":{"Bumi Mulya":[0,2],"Pakuan Ratu":[0,2]},"Baradatu":{"Tiuh Balak":[0,1]},"Gunung Labuhan":{"Way Tuba":[0,1]}},"Lampung Utara":{"Abung Surakarta":{"Bumi Restu":[0,1]},"Abung Tengah":{"Gunung Besar":[0,1]},"Abung Selatan":{"Kembang Gading":[0,1]},"Blambangan Pagar":{"Jagang":[0,1],"Pagar":[0,1]},"Kotabumi Selatan":{"Kota Alam":[0,2]},"Abung Timur":{"Penagan Ratu":[0,1]}},"Pesawaran":{"Gedong Tataan":{"Kutoarjo":[0,1],"Taman Sari":[0,1]},"Way Khilau":{"Mada Jaya":[0,1],"Tanjung Kerta":[0,1]},"Teluk Pandan":{"Sidodadi":[0,1]},"Negeri Katon":{"Sinar Bandung":[0,1]},"Kedondong":{"Suka Maju":[0,1],"Tempel Rejo":[0,1]},"Way Lima":{"Tanjung Agung":[0,1]}},"Tulang Bawang Barat":{"Tulang Bawang Tengah":{"Mekar Asri":[0,1],"Mulya Kencana":[0,1],"Pulung Kencana":[0,1]},"Gunung Agung":{"Sumber Jaya":[0,1]},"Tumijajar":{"Sumber Rejo":[0,2]}},"Metro":{"Metro Barat":{"Mulyosari":[0,1]}},"Pesisir Barat":{"Krui Selatan":{"Padang Haluan":[0,1]},"Ngambur":{"Pekon Mon":[0,1]}},"Bandar Lampung":{"Rajabasa":{"Rajabasa Jaya":[0,1]},"Sukabumi":{"Way Laga":[0,1]}},"Lampung Barat":{"Sukau":{"Tanjung Raya":[0,1]}}},"Pakan Ikan (Pelet Apung)":{"Mesuji":{"Way Serdang":{"Gedung Boga":[0,1]},"Tanjung Raya":{"Mekar Sari":[0,1]}},"Lampung Selatan":{"Jati Agung":{"Margo Lestari":[0,1]}},"Metro":{"Metro Barat":{"Mulyosari":[0,1]}},"Pesawaran":{"Teluk Pandan":{"Sidodadi":[0,1]}},"Lampung Tengah":{"Gunung Sugih":{"Seputih Jaya":[0,1]}},"Pringsewu":{"Ambarawa":{"Sumber Agung":[0,1]}},"Lampung Timur":{"Purbolinggo":{"Taman Asri":[0,1]}}},"Pakan Unggas (Pelet Tenggelam)":{"Lampung Tengah":{"Punggur":{"Asto Mulyo":[0,2],"Badran Sari":[0,1]},"Terbanggi Besar":{"Bandar Jaya Timur":[0,1]},"Anak Ratu Aji":{"Bandar Putih Tua":[0,1]},"Way Pangubuan":{"Candi Rejo":[0,1]},"Seputih Mataram":{"Bumi Setia Mataram":[0,1]},"Seputih Agung":{"Gayau Sakti":[0,1]},"Gunung Sugih":{"Gunung Sugih":[0,1],"Komering Putih":[0,1]},"Bangun Rejo":{"Mekar Jaya":[0,1]},"Padang Ratu":{"Mojokerto":[0,1],"Surabaya":[0,1]},"Pubian":{"Negeri Kepayungan":[0,1],"Padang Rejo":[0,1],"Sinar Negeri":[0,2]},"Seputih Raman":{"Rejo Basuki":[0,1],"Rama Dewa":[0,2],"Ratna Chaton":[0,1]},"Rumbia":{"Restu Baru":[0,1]},"Sendang Agung":{"Sendang Mulyo":[0,2]}},"Lampung Selatan":{"Sragi":{"Bandar Agung":[0,1],"Kedaung":[0,2],"Marga Jasa":[0,1],"Sukapura":[0,1]},"Way Sulan":{"Banjarsari":[0,1],"Karang Pucung":[0,1]},"Penengahan":{"Gandri":[0,1],"Klaten":[0,1],"Penengahan":[0,1],"Tanjung Heran":[0,1]},"Jati Agung":{"Jati Mulyo":[0,3],"Marga Agung":[0,1],"Sidodadi Asri":[0,1]},"Ketapang":{"Ketapang":[0,1],"Pematang Pasir":[0,1],"Taman Sari":[0,2]},"Kalianda":{"Merak Belantung":[0,1]},"Palas":{"Palas Pasemah":[0,2],"Palas Jaya":[0,1]},"Tanjung Bintang":{"Rejomulyo":[0,1]},"Natar":{"Rulung Helok":[0,1]},"Merbau Mataram":{"Talang Jawa":[0,1],"Triharjo":[0,1]},"Candipuro":{"Titiwangi":[0,1]}},"Tanggamus":{"Wonosobo":{"Bandar Kejadian":[0,1],"Pekon Balak":[0,1]},"Pulau Panggung":{"Gunung Meraksa":[0,1]},"Semaka":{"Kanoman":[0,1],"Tugu Papak":[0,1],"Way Kerap":[0,1]},"Kota Agung Timur":{"Kampung Baru":[0,1]},"Air Naningan":{"Margomulyo":[0,1]},"Talang Padang":{"Suka Merindu":[0,1]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,1]},"Pagelaran":{"Gumuk Mas":[0,1]},"Gading Rejo":{"Kediri":[0,1]},"Pringsewu":{"Pringsewu Utara":[0,1]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1]},"Simpang Pematang":{"Harapan Jaya":[0,1],"Margo Makmur":[0,1],"Simpang Mesuji":[0,1]},"Way Serdang":{"Labuhan Makmur":[0,1]},"Mesuji Timur":{"Pangkal Mas":[0,1],"Tanjung Mas Makmur":[0,1],"Tanjung Mas Rejo":[0,1]},"Rawa Jitu Utara":{"Sidang Way Puji":[0,1],"Sungai Buaya":[0,1]}},"Tulang Bawang":{"Penawar Tama":{"Boga Tama":[0,1]},"Rawa Pitu":{"Duto Yoso Mulyo":[0,1]},"Gedung Aji Baru":{"Makartitama":[0,1]},"Banjar Baru":{"Panca Karsa Purna Jaya":[0,1]},"Banjar Margo":{"Tri Tunggal Jaya":[0,1]},"Dente Teladas":{"Way Dente":[0,1]}},"Lampung Timur":{"Way Jepara":{"Braja Dewa":[0,1],"Sri Rejosari":[0,1],"Sumur Bandung":[0,1]},"Braja Selebah":{"Braja Harjosari":[0,1]},"Batanghari":{"Bumi Harjo":[0,1]},"Bumi Agung":{"Bumi Tinggi":[0,2]},"Batanghari Nuban":{"Gunung Tiga":[0,1]},"Marga Sekampung":{"Giri Mulyo":[0,1],"Gunung Mas":[0,1]},"Pekalongan":{"Jojog":[0,1]},"Mataram Baru":{"Kebon Damar":[0,1],"Rajabasa Baru":[0,1],"Way Areng":[0,1]},"Metro Kibang":{"Margasari":[0,1]},"Labuhan Maringgai":{"Margasari":[0,1]},"Sukadana":{"Mataram Marga":[0,1],"Pasar Sukadana":[0,2]},"Jabung":{"Negara Batin":[0,1]},"Pasir Sakti":{"Mulyo Sari":[0,1]},"Waway Karya":{"Ngesti Karya":[0,1],"Sumber Jaya":[0,1]},"Sekampung Udik":{"Pugung Raharjo":[0,1]},"Raman Utara":{"Rama Puja":[0,2]},"Bandar Sribhawono":{"Srimenanti":[0,2]},"Purbolinggo":{"Taman Asri":[0,1]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Way Kanan":{"Blambangan Umpu":{"Bumi Baru":[0,1]},"Pakuan Ratu":{"Bumi Mulya":[0,2]},"Baradatu":{"Tiuh Balak":[0,1]},"Gunung Labuhan":{"Way Tuba":[0,1]}},"Lampung Utara":{"Abung Surakarta":{"Bumi Restu":[0,1]},"Abung Tengah":{"Gunung Besar":[0,1]},"Abung Selatan":{"Kembang Gading":[0,1]},"Blambangan Pagar":{"Jagang":[0,1],"Pagar":[0,1]},"Kotabumi Selatan":{"Kota Alam":[0,2]},"Abung Timur":{"Penagan Ratu":[0,1]}},"Pesawaran":{"Gedong Tataan":{"Kutoarjo":[0,1],"Taman Sari":[0,1]},"Way Khilau":{"Mada Jaya":[0,1],"Tanjung Kerta":[0,1]},"Negeri Katon":{"Sinar Bandung":[0,1]},"Kedondong":{"Suka Maju":[0,1],"Tempel Rejo":[0,1]},"Way Lima":{"Tanjung Agung":[0,1]}},"Tulang Bawang Barat":{"Tulang Bawang Tengah":{"Mekar Asri":[0,1],"Mulya Kencana":[0,1],"Pulung Kencana":[0,1]},"Gunung Agung":{"Sumber Jaya":[0,1]},"Tumijajar":{"Sumber Rejo":[0,2]}},"Pesisir Barat":{"Krui Selatan":{"Padang Haluan":[0,1]},"Ngambur":{"Pekon Mon":[0,1]}},"Bandar Lampung":{"Rajabasa":{"Rajabasa Jaya":[0,1]},"Sukabumi":{"Way Laga":[0,1]}},"Lampung Barat":{"Sukau":{"Tanjung Raya":[0,1]}}},"Mixer":{"Lampung Tengah":{"Punggur":{"Asto Mulyo":[0,1]},"Gunung Sugih":{"Seputih Jaya":[0,1]}},"Pringsewu":{"Adiluwih":{"Bandung Baru":[0,1]},"Ambarawa":{"Sumber Agung":[0,1]}},"Mesuji":{"Tanjung Raya":{"Bangun Jaya":[0,1],"Mekar Sari":[0,1]},"Way Serdang":{"Gedung Boga":[0,1]},"Mesuji Timur":{"Tanjung Mas Makmur":[0,1]}},"Lampung Timur":{"Way Jepara":{"Braja Dewa":[0,1]},"Raman Utara":{"Rama Puja":[0,1]},"Purbolinggo":{"Taman Asri":[0,1]}},"Lampung Selatan":{"Jati Agung":{"Jati Mulyo":[0,1],"Margo Lestari":[0,1]}},"Metro":{"Metro Barat":{"Mulyosari":[0,1]}},"Tulang Bawang":{"Banjar Baru":{"Panca Karsa Purna Jaya":[0,1]}},"Pesawaran":{"Teluk Pandan":{"Sidodadi":[0,1]}}},"Vokasi":{"Bandar Lampung":{"Tanjung Senang":{"Way Kandis":[1,0]},"Rajabasa":{"Rajabasa Jaya":[1,0]}},"Lampung Barat":{"Bandar Negeri Suoh":{"Suoh":[1,0],"Srimulyo":[2,0]},"Gedung Surian":{"Trimulyo":[0,1]},"Suoh":{"Tugu Ratu":[2,0]}},"Lampung Selatan":{"Tanjung Sari":{"Wawasan":[0,1],"Mulyosari":[0,1]},"Natar":{"Haduyang":[0,1],"Suka Damai":[2,0],"Kali Sari":[2,0],"Bandarejo":[2,0]},"Palas":{"Bumi Daya":[1,0]},"Sragi":{"Kedaung":[0,1],"Marga Jasa":[0,1]},"Ketapang":{"Legundi":[0,1],"Sumur":[1,0]},"Kalianda":{"Merak Belantung":[0,1]}},"Lampung Tengah":{"Terbanggi Besar":{"Bandar Jaya Timur":[0,1]},"Bumi Ratu Nuban":{"Bulu Sari":[0,1]},"Seputih Raman":{"Rama Nirwana":[1,0]},"Seputih Surabaya":{"Rawa Betik":[1,0]},"Trimurjo":{"Depok Rejo":[1,0]},"Kalirejo":{"Sri Dadi":[0,1]}},"Way Kanan":{"Umpu Semenguk":{"Bumi Ratu":[0,1]},"Buay Bahuga":{"Nuar Maju":[2,0]},"Negeri Besar":{"Pagar Iman":[0,1]}},"Lampung Timur":{"Sukadana":{"Negara Nabung":[0,1]},"Bandar Sribhawono":{"Bandar Agung":[0,1]},"Braja Selebah":{"Braja Gemilang":[0,1]},"Metro Kibang":{"Marga Jaya":[1,0]},"Way Jepara":{"Braja Caka":[2,0]},"Purbolinggo":{"Taman Asri":[1,0],"Taman Cari":[2,0]},"Way Bungur":{"Toto Mulyo":[0,1]}},"Pesawaran":{"Tegineneng":{"Kresno Widodo":[0,1],"Trimulyo":[0,1]},"Teluk Pandan":{"Batu Menyan":[0,1]},"Punduh Pidada":{"Batu Raja":[0,1]},"Negeri Katon":{"Kagungan Ratu":[2,0]},"Kedondong":{"Tempel Rejo":[1,0]}},"Lampung Utara":{"Abung Selatan":{"Abung Jayo":[0,1]},"Abung Timur":{"Bumi Jaya":[2,0],"Sidomukti":[1,1]},"Sungkai Barat":{"Cahaya Mas":[1,0]},"Kotabumi Selatan":{"Mulang Maya":[0,1]},"Kotabumi Utara":{"Wono Marto":[2,0]}},"Mesuji":{"Rawa Jitu Utara":{"Sidang Kurnia Agung":[2,0]},"Mesuji Timur":{"Tanjung Mas Makmur":[0,1]}},"Metro":{"Metro Pusat":{"Hadimulyo Timur":[1,0]}},"Pesisir Barat":{"Karya Penggawa":{"Way Sindi":[1,0],"Penggawa V Tengah":[0,1]},"Pesisir Tengah":{"Seray":[1,0]},"Pesisir Selatan":{"Marang":[2,0]}},"Pringsewu":{"Ambarawa":{"Sumber Agung":[0,1],"Ambarawa Barat":[0,1]},"Gading Rejo":{"Mataram":[2,0],"Tambahrejo":[2,0]}},"Tanggamus":{"Pulau Panggung":{"Talang Jawa":[0,1]},"Semaka":{"Sudimoro":[3,0],"Sri Kuncoro":[2,0]},"Bandar Negeri Semuong":{"Gunung Doh":[2,0]},"Wonosobo":{"Wonosobo":[2,0]}},"Tulang Bawang":{"Banjar Baru":{"Bawang Sakti Jaya":[0,1]},"Rawa Jitu Selatan":{"Wono Agung":[0,1]},"Menggala Timur":{"Bedaro Indah":[1,0],"Cempaka Dalem":[1,0]}},"Tulang Bawang Barat":{"Tumijajar":{"Margo Mulyo":[1,0]},"Way Kenanga":{"Indraloka Ii":[0,1]},"Gunung Agung":{"Dwikora Jaya":[0,1]}}},"Jalan Desa":{"Lampung Barat":{"Gedung Surian":{"Trimulyo":[0,350]},"Belalau":{"Bedudu":[110.91,0]},"Sukau":{"Tanjung Raya":[0,350]}},"Lampung Tengah":{"Punggur":{"Badran Sari":[0,258],"Sri Sawahan":[0,1840]},"Seputih Banyak":{"Setia Bhakti":[110.91,0]},"Seputih Agung":{"Simpang Agung":[110.91,0]},"Kalirejo":{"Kalirejo":[110.91,0]},"Sendang Agung":{"Kutowinangun":[333.3,0]},"Terbanggi Besar":{"Terbanggi Besar":[107,0]}},"Lampung Selatan":{"Way Panji":{"Sidoharjo":[167,0]},"Jati Agung":{"Fajar Baru":[178.57,0]},"Candipuro":{"Beringin Kencana":[0,110.91]},"Penengahan":{"Pasuruan":[243.58,0]},"Palas":{"Bumi Restu":[0,500]},"Natar":{"Bandarejo":[803.66,0]},"Kalianda":{"Merak Belantung":[0,500]}},"Way Kanan":{"Umpu Semenguk":{"Bumi Ratu":[0,697]},"Banjit":{"Bali Sadhar Utara":[0,730]},"Way Tuba":{"Ramsai":[110.91,0]}},"Mesuji":{"Way Serdang":{"Gedung Boga":[0,420]},"Tanjung Raya":{"Mekar Sari":[0,400]},"Mesuji":{"Sumber Makmur":[0,138.88]}},"Tulang Bawang Barat":{"Tumijajar":{"Daya Sakti":[0,138.88],"Margo Dadi":[0,166]},"Tulang Bawang Udik":{"Gading Kencana":[0,971]},"Gunung Terang":{"Mulyo Jadi":[0,1078]}},"Tulang Bawang":{"Rawa Jitu Selatan":{"Hargo Rejo":[0,850]},"Banjar Margo":{"Sumber Makmur":[0,800]},"Banjar Agung":{"Banjar Agung":[110.91,0]}},"Lampung Utara":{"Abung Selatan":{"Kembang Gading":[0,600]},"Kotabumi Utara":{"Sawo Jajar":[110.91,0],"Wono Marto":[809.29,0]},"Sungkai Barat":{"Tanjung Jaya":[110.91,0]},"Sungkai Tengah":{"Batu Nangkop":[110.91,0]},"Abung Timur":{"Sidomukti":[0,500]}},"Pesawaran":{"Way Khilau":{"Kota Jawa":[0,373]},"Negeri Katon":{"Kali Rejo":[110.91,0],"Bangun Sari":[0,461.7]},"Teluk Pandan":{"Hanura":[242,0]}},"Lampung Timur":{"Gunung Pelindung":{"Nibung":[0,131]},"Bandar Sribhawono":{"Bandar Agung":[0,242],"Mekar Jaya":[0,242]},"Way Jepara":{"Braja Asri":[0,110.91]},"Labuhan Maringgai":{"Bandar Negeri":[0,337.32]},"Jabung":{"Adi Luhur":[0,110.91],"Asahan":[0,110.91],"Tanjung Sari":[0,110.91]},"Waway Karya":{"Marga Batin":[0,138.88],"Sumber Jaya":[0,166.36]},"Sekampung Udik":{"Banjar Agung":[0,243],"Pugung Raharjo":[0,5503]},"Pasir Sakti":{"Purworejo":[0,110.91],"Mulyo Sari":[0,110.91]},"Pekalongan":{"Siraman":[0,110.91]},"Purbolinggo":{"Taman Cari":[840.94,0]}},"Pesisir Barat":{"Krui Selatan":{"Padang Haluan":[0,123.7]},"Karya Penggawa":{"Penggawa V Tengah":[0,123.7]},"Pesisir Tengah":{"Way Redak":[0,133.2]}},"Pringsewu":{"Adiluwih":{"Enggal Rejo":[0,1251],"Tri Tunggal Mulya":[0,1284]},"Gading Rejo":{"Mataram":[198,0],"Tambahrejo":[858.74,110.97]},"Ambarawa":{"Margodadi":[232,0]}},"Tanggamus":{"Kota Agung Timur":{"Batu Kramat":[0,1300]},"Pulau Panggung":{"Talang Jawa":[0,280]},"Gisting":{"Gisting Bawah":[110.91,0]},"Bandar Negeri Semuong":{"Bandar Sukabumi":[110.91,0]},"Kota Agung Barat":{"Kandang Besi":[110.91,0]}}}};
 
     const CHART_UNITS = {
       'Vokasi': 'Pelatihan',
@@ -1655,64 +1696,115 @@
       return d;
     }
 
+    const chartBreadcrumb = document.getElementById('chartBreadcrumb');
+    const activityHeading = document.getElementById('activityHeading');
+    let activeKab = null;
+    let activeKec = null;
+    let activeDesa = null;
+
     function fmtNum(n) {
       return Number.isInteger(n) ? n.toLocaleString('id-ID') : n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function renderDashboard(dataset, regionName) {
-      const counts = dataset[regionName];
-      if (!counts) return;
-
-      const total = YEARS.reduce((s, y) => s + (counts[y] || 0), 0);
-      const y2025 = counts['2025'] || 0;
-      const y2026 = counts['2026'] || 0;
-
-      const unitLabel = CHART_UNITS[activeChartLabel] || 'Unit';
-      const unitLower = unitLabel.toLowerCase();
-
-      chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
-      chartSub.textContent = `2025: ${fmtNum(y2025)} ${unitLower} · 2026: ${fmtNum(y2026)} ${unitLower}`;
-
-      const allCounts = dataset['Semua Kab/Kota'] || {};
-      legend2025.textContent = `2025 (${fmtNum(allCounts['2025'] || 0)})`;
-      legend2026.textContent = `2026 (${fmtNum(allCounts['2026'] || 0)})`;
-
-      kpi1Label.textContent = `Total ${activeChartLabel}`;
-      if (activeChartLabel === 'Jalan Desa') {
-        const kmTotal = (total / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const km2026 = (y2026 / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        kpi1SubVal.textContent = `${fmtNum(total)} Meter`;
-        kpi1SubVal.style.display = 'block';
-        kpi1Value.textContent = `${kmTotal} Km`;
-        kpi2SubVal.textContent = `${fmtNum(y2026)} Meter`;
-        kpi2SubVal.style.display = 'block';
-        kpi2Value.textContent = `${km2026} Km`;
-      } else {
-        kpi1SubVal.style.display = 'none';
-        kpi1Value.textContent = `${fmtNum(total)} ${unitLabel}`;
-        kpi2SubVal.style.display = 'none';
-        kpi2Value.textContent = `${fmtNum(y2026)} ${unitLabel}`;
-      }
-      profileRing.textContent = total >= 1000 ? `${(total / 1000).toFixed(1).replace('.', ',')}k` : fmtNum(total);
-      profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
-      const recipientCount = Object.keys(SHORT_REGION).filter((r) => ((dataset[r] || {})['2025'] || 0) + ((dataset[r] || {})['2026'] || 0) > 0).length;
-      profileSub.textContent = `${recipientCount} Kab/Kota Penerima`;
-
-      regionList.querySelectorAll('.region-item').forEach((item) => {
-        item.classList.toggle('active', item.dataset.region === regionName);
+    function sumDesaTree(node) {
+      let y25 = 0, y26 = 0, kecCount = 0, desaCount = 0;
+      Object.values(node || {}).forEach((kecs) => {
+        if (Array.isArray(kecs)) {
+          y25 += kecs[0] || 0;
+          y26 += kecs[1] || 0;
+          desaCount += 1;
+        } else {
+          Object.values(kecs || {}).forEach((vals) => {
+            if (Array.isArray(vals)) {
+              y25 += vals[0] || 0;
+              y26 += vals[1] || 0;
+              desaCount += 1;
+            }
+          });
+          kecCount += 1;
+        }
       });
+      return { y25, y26, total: y25 + y26, kecCount, desaCount };
+    }
 
-      // Grouped Glassmorphism Column Chart across Kab/Kota: 2025 (violet) vs 2026 (cyan)
-      const regions = Object.keys(SHORT_REGION);
-      const maxRegionVal = Math.max(...regions.map((r) => Math.max((dataset[r] || {})['2025'] || 0, (dataset[r] || {})['2026'] || 0)), 1);
-      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal <= 30 ? 30 : maxRegionVal <= 200 ? Math.ceil(maxRegionVal / 50) * 50 : maxRegionVal > 1000 ? Math.ceil(maxRegionVal / 2000) * 2000 : Math.ceil(maxRegionVal / 5) * 5;
+    function renderBreadcrumb() {
+      chartBreadcrumb.innerHTML = '';
+      if (!activeKab) {
+        const cur = document.createElement('span');
+        cur.className = 'crumb-current';
+        cur.textContent = 'Semua Kab/Kota';
+        chartBreadcrumb.appendChild(cur);
+        return;
+      }
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      rootBtn.className = 'crumb-btn';
+      rootBtn.textContent = 'Semua Kab/Kota';
+      rootBtn.addEventListener('click', () => {
+        activeKab = null;
+        activeKec = null;
+        activeDesa = null;
+        renderDrilldown();
+      });
+      chartBreadcrumb.appendChild(rootBtn);
+
+      const sep1 = document.createElement('span');
+      sep1.className = 'crumb-sep';
+      sep1.textContent = '›';
+      chartBreadcrumb.appendChild(sep1);
+
+      if (!activeKec) {
+        const cur = document.createElement('span');
+        cur.className = 'crumb-current';
+        cur.textContent = activeKab;
+        chartBreadcrumb.appendChild(cur);
+        return;
+      }
+
+      const kabBtn = document.createElement('button');
+      kabBtn.type = 'button';
+      kabBtn.className = 'crumb-btn';
+      kabBtn.textContent = activeKab;
+      kabBtn.addEventListener('click', () => {
+        activeKec = null;
+        activeDesa = null;
+        renderDrilldown();
+      });
+      chartBreadcrumb.appendChild(kabBtn);
+
+      const sep2 = document.createElement('span');
+      sep2.className = 'crumb-sep';
+      sep2.textContent = '›';
+      chartBreadcrumb.appendChild(sep2);
+
+      const cur = document.createElement('span');
+      cur.className = 'crumb-current';
+      cur.textContent = `Kec. ${activeKec}`;
+      chartBreadcrumb.appendChild(cur);
+    }
+
+    function renderBarChart(items, selectedKey, onSelect) {
+      if (!items.length) {
+        splineSvg.innerHTML = `<text x="380" y="135" text-anchor="middle" class="spline-axis-text" style="font-size:13px;fill:rgba(255,255,255,0.65);">Belum ada data penerima pada wilayah ini</text>`;
+        return;
+      }
+
+      const maxVal = Math.max(...items.map((it) => Math.max(it.y25, it.y26)), 1);
+      const yMax = maxVal <= 5 ? 5
+        : maxVal <= 10 ? 10
+        : maxVal <= 30 ? 30
+        : maxVal <= 200 ? Math.ceil(maxVal / 50) * 50
+        : maxVal > 1000 ? Math.ceil(maxVal / 2000) * 2000
+        : Math.ceil(maxVal / 50) * 50;
+
       const W = 760, H = 270;
-      const padL = yMax >= 1000 ? 48 : 36, padR = 16, padT = 24, padB = 46;
+      const padL = yMax >= 1000 ? 48 : 36, padR = 16, padT = 24, padB = items.length > 15 ? 58 : 46;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
-      const groupW = plotW / regions.length;
-      const barW = Math.min(14, groupW * 0.32);
-      const barGap = 4;
+      const groupW = plotW / items.length;
+      const barW = Math.min(14, Math.max(3.5, groupW * 0.34));
+      const barGap = groupW < 28 ? 2 : 4;
 
       const step = yMax / 5;
       const yTicks = [0, step, step * 2, step * 3, step * 4, yMax];
@@ -1732,91 +1824,257 @@
       yTicks.forEach((t) => {
         const ty = padT + plotH - (t / yMax) * plotH;
         svgHtml += `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 4" />`;
-        svgHtml += `<text x="${padL - 8}" y="${ty + 4}" text-anchor="end" class="spline-axis-text">${t}</text>`;
+        svgHtml += `<text x="${padL - 8}" y="${ty + 4}" text-anchor="end" class="spline-axis-text">${Math.round(t)}</text>`;
       });
 
       const baseY = padT + plotH;
-      const hasSelection = regionName !== 'Semua Kab/Kota';
+      const hasSelection = Boolean(selectedKey);
+      const labelFont = items.length > 20 ? '7.5px' : items.length > 15 ? '8.5px' : '9.5px';
+      const labelRot = items.length > 15 ? -36 : -28;
 
-      regions.forEach((reg, i) => {
-        const c = dataset[reg] || {};
-        const v25 = c['2025'] || 0;
-        const v26 = c['2026'] || 0;
-        const isSel = regionName === reg;
+      items.forEach((it, i) => {
+        const isSel = selectedKey === it.key;
         const dimOpacity = hasSelection && !isSel ? '0.42' : '1';
-
         const cx = padL + groupW * (i + 0.5);
         const x25 = cx - barGap / 2 - barW;
         const x26 = cx + barGap / 2;
 
-        const h25 = v25 > 0 ? Math.max(4, (Math.min(yMax, v25) / yMax) * plotH) : 0;
-        const h26 = v26 > 0 ? Math.max(4, (Math.min(yMax, v26) / yMax) * plotH) : 0;
+        const h25 = it.y25 > 0 ? Math.max(4, (Math.min(yMax, it.y25) / yMax) * plotH) : 0;
+        const h26 = it.y26 > 0 ? Math.max(4, (Math.min(yMax, it.y26) / yMax) * plotH) : 0;
         const y25Bar = baseY - h25;
         const y26Bar = baseY - h26;
 
-        svgHtml += `<g class="bar-group" data-region="${reg}" style="cursor:pointer; opacity:${dimOpacity}; transition: opacity 0.2s ease;">`;
-        svgHtml += `<rect x="${cx - groupW / 2}" y="${padT}" width="${groupW}" height="${plotH + 34}" fill="transparent" />`;
+        svgHtml += `<g class="bar-group" data-key="${it.key.replace(/"/g, '&quot;')}" style="cursor:pointer; opacity:${dimOpacity}; transition: opacity 0.2s ease;">`;
+        svgHtml += `<rect x="${cx - groupW / 2}" y="${padT}" width="${groupW}" height="${plotH + 40}" fill="transparent" />`;
 
         if (isSel) {
-          svgHtml += `<rect x="${x25 - 5}" y="${padT}" width="${barW * 2 + barGap + 10}" height="${plotH}" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(186,230,253,0.22)" />`;
+          svgHtml += `<rect x="${x25 - 4}" y="${padT}" width="${barW * 2 + barGap + 8}" height="${plotH}" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(186,230,253,0.22)" />`;
         }
-
         if (h25 > 0) {
-          svgHtml += `<rect x="${x25}" y="${y25Bar}" width="${barW}" height="${h25}" rx="4" fill="url(#bar2025Grad)" stroke="rgba(196,181,253,0.75)" stroke-width="1" />`;
+          svgHtml += `<rect x="${x25}" y="${y25Bar}" width="${barW}" height="${h25}" rx="3.5" fill="url(#bar2025Grad)" stroke="rgba(196,181,253,0.75)" stroke-width="1" />`;
         }
         if (h26 > 0) {
-          svgHtml += `<rect x="${x26}" y="${y26Bar}" width="${barW}" height="${h26}" rx="4" fill="url(#bar2026Grad)" stroke="rgba(103,232,249,0.8)" stroke-width="1" />`;
+          svgHtml += `<rect x="${x26}" y="${y26Bar}" width="${barW}" height="${h26}" rx="3.5" fill="url(#bar2026Grad)" stroke="rgba(103,232,249,0.8)" stroke-width="1" />`;
         }
 
-        if (isSel || (!hasSelection && (v26 >= yMax * 0.45 || yMax <= 10))) {
-          if (v26 > 0) {
-            const lbl26 = yMax >= 1000 ? Math.round(v26).toLocaleString('id-ID') : v26;
-            svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;">${lbl26}</text>`;
+        if (isSel || (!hasSelection && (it.y26 >= yMax * 0.45 || yMax <= 10) && items.length <= 20)) {
+          if (it.y26 > 0) {
+            const lbl26 = yMax >= 1000 ? Math.round(it.y26).toLocaleString('id-ID') : it.y26;
+            svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 5}" text-anchor="middle" class="spline-val-text" style="font-size:10px;">${lbl26}</text>`;
           }
-          if (isSel && v25 > 0) {
-            const lbl25 = yMax >= 1000 ? Math.round(v25).toLocaleString('id-ID') : v25;
-            svgHtml += `<text x="${x25 + barW / 2}" y="${y25Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;fill:#e9d5ff;">${lbl25}</text>`;
+          if (isSel && it.y25 > 0) {
+            const lbl25 = yMax >= 1000 ? Math.round(it.y25).toLocaleString('id-ID') : it.y25;
+            svgHtml += `<text x="${x25 + barW / 2}" y="${y25Bar - 5}" text-anchor="middle" class="spline-val-text" style="font-size:10px;fill:#e9d5ff;">${lbl25}</text>`;
           }
         }
 
-        const ly = H - 18;
+        const ly = H - (items.length > 15 ? 16 : 18);
         const labelFill = isSel ? '#67e8f9' : 'rgba(255,255,255,0.68)';
-        svgHtml += `<text x="${cx}" y="${ly}" text-anchor="end" transform="rotate(-28 ${cx} ${ly})" class="spline-axis-text" style="font-size:9.5px;fill:${labelFill};">${SHORT_REGION[reg]}</text>`;
+        svgHtml += `<text x="${cx}" y="${ly}" text-anchor="end" transform="rotate(${labelRot} ${cx} ${ly})" class="spline-axis-text" style="font-size:${labelFont};fill:${labelFill};">${it.shortLabel}</text>`;
         svgHtml += `</g>`;
       });
 
       splineSvg.innerHTML = svgHtml;
       splineSvg.querySelectorAll('.bar-group').forEach((g) => {
-        g.addEventListener('click', () => renderDashboard(dataset, g.dataset.region));
+        g.addEventListener('click', () => onSelect(g.dataset.key));
+      });
+    }
+
+    function updateKpisAndProfile(scopeTitle, y25, y26, ringTitle, subText) {
+      const total = y25 + y26;
+      const unitLabel = CHART_UNITS[activeChartLabel] || 'Unit';
+      const unitLower = unitLabel.toLowerCase();
+
+      chartTitle.textContent = `${activeChartLabel} — ${scopeTitle}`;
+      chartSub.textContent = `2025: ${fmtNum(y25)} ${unitLower} · 2026: ${fmtNum(y26)} ${unitLower}`;
+      legend2025.textContent = `2025 (${fmtNum(y25)})`;
+      legend2026.textContent = `2026 (${fmtNum(y26)})`;
+
+      kpi1Label.textContent = activeKab ? `Total ${scopeTitle}` : `Total ${activeChartLabel}`;
+      if (activeChartLabel === 'Jalan Desa') {
+        const kmTotal = (total / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const km2026 = (y26 / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        kpi1SubVal.textContent = `${fmtNum(total)} Meter`;
+        kpi1SubVal.style.display = 'block';
+        kpi1Value.textContent = `${kmTotal} Km`;
+        kpi2SubVal.textContent = `${fmtNum(y26)} Meter`;
+        kpi2SubVal.style.display = 'block';
+        kpi2Value.textContent = `${km2026} Km`;
+      } else {
+        kpi1SubVal.style.display = 'none';
+        kpi1Value.textContent = `${fmtNum(total)} ${unitLabel}`;
+        kpi2SubVal.style.display = 'none';
+        kpi2Value.textContent = `${fmtNum(y26)} ${unitLabel}`;
+      }
+
+      profileRing.textContent = total >= 1000 ? `${(total / 1000).toFixed(1).replace('.', ',')}k` : fmtNum(total);
+      profileTitle.textContent = ringTitle;
+      profileSub.textContent = subText;
+    }
+
+    function renderDrilldown() {
+      const dataset = CHARTS[activeChartLabel];
+      if (!dataset) return;
+      const progTree = (typeof DESA_DATA !== 'undefined' && DESA_DATA[activeChartLabel]) || {};
+      const unitLower = (CHART_UNITS[activeChartLabel] || 'Unit').toLowerCase();
+      renderBreadcrumb();
+
+      if (!activeKab) {
+        // Level 1: Semua Kab/Kota
+        const allCounts = dataset['Semua Kab/Kota'] || {};
+        const y25 = allCounts['2025'] || 0;
+        const y26 = allCounts['2026'] || 0;
+        const kabList = Object.keys(SHORT_REGION);
+        const recipientCount = kabList.filter((r) => ((dataset[r] || {})['2025'] || 0) + ((dataset[r] || {})['2026'] || 0) > 0).length;
+
+        let totalKec = 0, totalDesa = 0;
+        Object.values(progTree).forEach((kabObj) => {
+          const kecKeys = Object.keys(kabObj);
+          totalKec += kecKeys.length;
+          kecKeys.forEach((kc) => { totalDesa += Object.keys(kabObj[kc]).length; });
+        });
+
+        updateKpisAndProfile('Semua Kab/Kota', y25, y26, 'Provinsi Lampung', `${recipientCount} Kab/Kota · ${totalKec} Kec · ${totalDesa} Desa`);
+        activityHeading.textContent = 'Sebaran Kab/Kota';
+
+        regionList.innerHTML = '';
+        Object.keys(dataset).forEach((region) => {
+          const c = dataset[region];
+          const tot = (c['2025'] || 0) + (c['2026'] || 0);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'region-item' + (region === 'Semua Kab/Kota' ? ' active' : '');
+          btn.dataset.region = region;
+          btn.innerHTML = `
+            <span class="region-dot"></span>
+            <div>
+              <div class="region-name">${region}</div>
+              <div class="region-meta">${fmtNum(tot)} ${unitLower} (2025: ${fmtNum(c['2025'])} · 2026: ${fmtNum(c['2026'])})</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            if (region === 'Semua Kab/Kota') return;
+            activeKab = region;
+            activeKec = null;
+            activeDesa = null;
+            renderDrilldown();
+          });
+          regionList.appendChild(btn);
+        });
+
+        const chartItems = kabList.map((reg) => {
+          const c = dataset[reg] || {};
+          return { key: reg, shortLabel: SHORT_REGION[reg], y25: c['2025'] || 0, y26: c['2026'] || 0 };
+        });
+        renderBarChart(chartItems, null, (reg) => {
+          activeKab = reg;
+          activeKec = null;
+          activeDesa = null;
+          renderDrilldown();
+        });
+        return;
+      }
+
+      const kabObj = progTree[activeKab] || {};
+      if (!activeKec) {
+        // Level 2: Kecamatan dalam Kab/Kota
+        const kabCounts = dataset[activeKab] || { '2025': 0, '2026': 0 };
+        const y25 = kabCounts['2025'] || 0;
+        const y26 = kabCounts['2026'] || 0;
+
+        const kecItems = Object.keys(kabObj).map((kec) => {
+          const desas = kabObj[kec];
+          let k25 = 0, k26 = 0;
+          Object.values(desas).forEach((v) => { k25 += v[0] || 0; k26 += v[1] || 0; });
+          const shortLbl = kec.length > 12 ? kec.slice(0, 11) + '…' : kec;
+          return { key: kec, shortLabel: shortLbl, y25: k25, y26: k26, total: k25 + k26, desaCount: Object.keys(desas).length };
+        }).sort((a, b) => b.total - a.total);
+
+        const totalDesa = kecItems.reduce((s, it) => s + it.desaCount, 0);
+        updateKpisAndProfile(activeKab, y25, y26, activeKab, `${kecItems.length} Kecamatan · ${totalDesa} Desa Penerima`);
+        activityHeading.textContent = 'Sebaran Kecamatan';
+
+        regionList.innerHTML = '';
+        if (!kecItems.length) {
+          regionList.innerHTML = `<div style="font-size:0.78rem;color:rgba(255,255,255,0.6);padding:8px;">Belum ada penerima di ${activeKab}.</div>`;
+        } else {
+          kecItems.forEach((it) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'region-item';
+            btn.innerHTML = `
+              <span class="region-dot"></span>
+              <div>
+                <div class="region-name">Kec. ${it.key}</div>
+                <div class="region-meta">${fmtNum(it.total)} ${unitLower} · ${it.desaCount} Desa (2025: ${fmtNum(it.y25)} · 2026: ${fmtNum(it.y26)})</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              activeKec = it.key;
+              activeDesa = null;
+              renderDrilldown();
+            });
+            regionList.appendChild(btn);
+          });
+        }
+
+        renderBarChart(kecItems, null, (kec) => {
+          activeKec = kec;
+          activeDesa = null;
+          renderDrilldown();
+        });
+        return;
+      }
+
+      // Level 3: Desa dalam Kecamatan
+      const desasObj = kabObj[activeKec] || {};
+      const desaItems = Object.keys(desasObj).map((desa) => {
+        const vals = desasObj[desa];
+        const d25 = vals[0] || 0;
+        const d26 = vals[1] || 0;
+        const shortLbl = desa.length > 12 ? desa.slice(0, 11) + '…' : desa;
+        return { key: desa, shortLabel: shortLbl, y25: d25, y26: d26, total: d25 + d26 };
+      }).sort((a, b) => b.total - a.total);
+
+      const selItem = activeDesa ? desaItems.find((d) => d.key === activeDesa) : null;
+      const sum25 = selItem ? selItem.y25 : desaItems.reduce((s, d) => s + d.y25, 0);
+      const sum26 = selItem ? selItem.y26 : desaItems.reduce((s, d) => s + d.y26, 0);
+      const scopeLabel = selItem ? `Desa ${selItem.key}` : `Kec. ${activeKec}`;
+      updateKpisAndProfile(scopeLabel, sum25, sum26, `Kec. ${activeKec}`, `${activeKab} · ${desaItems.length} Desa Penerima`);
+      activityHeading.textContent = 'Sebaran Desa';
+
+      regionList.innerHTML = '';
+      desaItems.forEach((it) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'region-item' + (activeDesa === it.key ? ' active' : '');
+        btn.innerHTML = `
+          <span class="region-dot"></span>
+          <div>
+            <div class="region-name">Desa ${it.key}</div>
+            <div class="region-meta">${fmtNum(it.total)} ${unitLower} (2025: ${fmtNum(it.y25)} · 2026: ${fmtNum(it.y26)})</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          activeDesa = activeDesa === it.key ? null : it.key;
+          renderDrilldown();
+        });
+        regionList.appendChild(btn);
+      });
+
+      renderBarChart(desaItems, activeDesa, (desa) => {
+        activeDesa = activeDesa === desa ? null : desa;
+        renderDrilldown();
       });
     }
 
     function openChart(label) {
-      const dataset = CHARTS[label];
-      if (!dataset) return;
+      if (!CHARTS[label]) return;
       activeChartLabel = label;
-
-      const unitLower = (CHART_UNITS[label] || 'Unit').toLowerCase();
-      regionList.innerHTML = '';
-      Object.keys(dataset).forEach((region) => {
-        const counts = dataset[region];
-        const total = YEARS.reduce((s, y) => s + (counts[y] || 0), 0);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'region-item';
-        btn.dataset.region = region;
-        btn.innerHTML = `
-          <span class="region-dot"></span>
-          <div>
-            <div class="region-name">${region}</div>
-            <div class="region-meta">${fmtNum(total)} ${unitLower} (2025: ${fmtNum(counts['2025'])} · 2026: ${fmtNum(counts['2026'])})</div>
-          </div>
-        `;
-        btn.addEventListener('click', () => renderDashboard(dataset, region));
-        regionList.appendChild(btn);
-      });
-
-      renderDashboard(dataset, 'Semua Kab/Kota');
+      activeKab = null;
+      activeKec = null;
+      activeDesa = null;
+      renderDrilldown();
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');
     }
