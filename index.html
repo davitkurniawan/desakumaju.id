@@ -830,26 +830,89 @@
       }
 
       .chart-panel {
-        width: 684px;
-        height: 680px;
-        grid-template-columns: 150px 1fr 195px;
+        width: 676px;
+        max-width: 676px;
+        height: auto;
+        grid-template-columns: 1fr;
         gap: 12px;
       }
 
-      .dash-sidebar, .dash-right {
-        padding: 18px 14px;
+      .dash-sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        gap: 10px;
+      }
+
+      .dash-nav {
+        display: none;
+      }
+
+      .dash-brand {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .chart-back {
+        width: auto;
+        flex-shrink: 0;
+        padding: 8px 16px;
+      }
+
+      .dash-center,
+      .dash-chart-card,
+      .dash-right,
+      .region-list {
+        min-width: 0;
+      }
+
+      .dash-center {
+        grid-template-rows: 260px 88px;
+        gap: 12px;
       }
 
       .dash-chart-card {
-        padding: 18px 18px 16px;
+        padding: 16px 20px 14px;
+      }
+
+      .dash-kpis {
+        gap: 12px;
       }
 
       .kpi-card {
-        padding: 16px 18px;
+        padding: 14px 20px;
       }
 
       .kpi-value {
-        font-size: 1.55rem;
+        font-size: 1.6rem;
+      }
+
+      .dash-right {
+        padding: 14px 16px;
+      }
+
+      .dash-profile {
+        flex-direction: row;
+        text-align: left;
+        gap: 12px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+
+      .profile-ring {
+        width: 44px;
+        height: 44px;
+        font-size: 0.9rem;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .region-list {
+        max-height: 155px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
       }
     }
   </style>
