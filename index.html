@@ -468,6 +468,31 @@
       margin-top: 3px;
     }
 
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-filter {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .chart-filter option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
     .chart-back {
       padding: 8px 16px;
       border-radius: 999px;
@@ -577,6 +602,19 @@
       padding-top: 10px;
       font-size: 0.78rem;
       color: rgba(255, 255, 255, 0.72);
+    }
+
+    .chart-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: rgba(186, 230, 253, 0.82);
     }
 
     /* Proportional Laptop-Identical Scaling on Mobile/Tablet */
@@ -713,9 +751,12 @@
       <div class="chart-header">
         <div>
           <h2 class="chart-title" id="chartTitle">Bed Dryer</h2>
-          <div class="chart-sub">Proyeksi & Capaian Tahun 2025 – 2029 (Skala 0 – 500)</div>
+          <div class="chart-sub" id="chartSub">Capaian Program Provinsi Lampung Tahun 2025 – 2029 (Skala 0 – 500 Unit)</div>
         </div>
-        <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+        <div class="chart-controls">
+          <select class="chart-filter" id="chartFilter" aria-label="Pilih Kabupaten/Kota"></select>
+          <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+        </div>
       </div>
       <div class="chart-body">
         <div class="y-labels" id="chartYLabels">
@@ -746,6 +787,7 @@
           </div>
         </div>
       </div>
+      <div class="chart-footer" id="chartFooter"></div>
     </section>
   </main>
 
@@ -820,14 +862,27 @@
     };
 
     const CHARTS = {
-      'Bed Dryer': [
-        { year: '2025', value: 120 },
-        { year: '2026', value: 210 },
-        { year: '2027', value: 310 },
-        { year: '2028', value: 405 },
-        { year: '2029', value: 480 }
-      ]
+      'Bed Dryer': {
+        'Semua Kab/Kota': { '2025': 34, '2026': 100, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Tengah': { '2025': 1, '2026': 29, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Selatan': { '2025': 9, '2026': 20, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Timur': { '2025': 3, '2026': 14, '2027': 0, '2028': 0, '2029': 0 },
+        'Mesuji': { '2025': 1, '2026': 9, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Utara': { '2025': 4, '2026': 6, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang': { '2025': 1, '2026': 6, '2027': 0, '2028': 0, '2029': 0 },
+        'Tanggamus': { '2025': 3, '2026': 3, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesawaran': { '2025': 3, '2026': 3, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang Barat': { '2025': 0, '2026': 5, '2027': 0, '2028': 0, '2029': 0 },
+        'Pringsewu': { '2025': 2, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Way Kanan': { '2025': 2, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Barat': { '2025': 3, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesisir Barat': { '2025': 2, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Metro': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
+      }
     };
+
+    const YEARS = ['2025', '2026', '2027', '2028', '2029'];
 
     const stage = document.getElementById('stage');
     const rootCircle = document.getElementById('rootCircle');
@@ -840,8 +895,11 @@
     const svg = document.getElementById('treeSvg');
     const chartPanel = document.getElementById('chartPanel');
     const chartTitle = document.getElementById('chartTitle');
+    const chartFilter = document.getElementById('chartFilter');
     const chartBars = document.getElementById('chartBars');
+    const chartFooter = document.getElementById('chartFooter');
     const chartBackBtn = document.getElementById('chartBackBtn');
+    let activeChartLabel = null;
 
     let isExpanded = false;
     let activeSubKey = null;
@@ -1150,33 +1208,60 @@
       });
     });
 
-    function openChart(label) {
-      const series = CHARTS[label];
-      if (!series) return;
-      chartTitle.textContent = label;
+    function renderChartBars(dataset, regionName) {
+      const counts = dataset[regionName];
+      if (!counts) return;
 
       chartBars.querySelectorAll('.bar-row').forEach((r) => r.remove());
-      series.forEach((item) => {
+      let regionTotal = 0;
+      YEARS.forEach((yr) => {
+        const value = counts[yr] || 0;
+        regionTotal += value;
         const row = document.createElement('div');
         row.className = 'bar-row';
         const fill = document.createElement('div');
         fill.className = 'bar-fill';
         const val = document.createElement('span');
         val.className = 'bar-val';
-        val.textContent = item.value;
+        val.textContent = `${value} unit`;
         row.appendChild(fill);
         row.appendChild(val);
         chartBars.appendChild(row);
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            fill.style.width = `${Math.min(100, (item.value / 500) * 100)}%`;
+            fill.style.width = `${Math.min(100, (value / 500) * 100)}%`;
           });
         });
       });
 
+      chartFooter.textContent = `${regionName} · Total: ${regionTotal} unit (2025: ${counts['2025']} · 2026: ${counts['2026']})`;
+    }
+
+    function openChart(label) {
+      const dataset = CHARTS[label];
+      if (!dataset) return;
+      activeChartLabel = label;
+      chartTitle.textContent = label;
+
+      chartFilter.innerHTML = '';
+      Object.keys(dataset).forEach((region) => {
+        const counts = dataset[region];
+        const total = YEARS.reduce((sum, yr) => sum + (counts[yr] || 0), 0);
+        const opt = document.createElement('option');
+        opt.value = region;
+        opt.textContent = `${region} (${total})`;
+        chartFilter.appendChild(opt);
+      });
+
+      renderChartBars(dataset, 'Semua Kab/Kota');
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');
     }
+
+    chartFilter.addEventListener('change', () => {
+      if (!activeChartLabel || !CHARTS[activeChartLabel]) return;
+      renderChartBars(CHARTS[activeChartLabel], chartFilter.value);
+    });
 
     chartBackBtn.addEventListener('click', () => {
       stage.classList.remove('chart-mode');
