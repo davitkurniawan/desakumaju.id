@@ -215,7 +215,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 10px;
+      gap: 16px;
       z-index: 3;
       pointer-events: none;
       transition: opacity 0.2s ease, right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -243,7 +243,8 @@
       transform: translateY(-50%);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      align-items: flex-start;
+      gap: 10px;
       z-index: 3;
       pointer-events: none;
       transition: opacity 0.2s ease, left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -948,24 +949,24 @@
     </button>
 
     <div class="left-branches" id="leftBranches" aria-hidden="true">
-      <button class="branch-node left-node" type="button" data-sub="hilirisasi" aria-expanded="false"><span class="branch-num">1.</span>Hilirisasi</button>
-      <button class="branch-node left-node" type="button" data-sub="desa-ekspor" aria-expanded="false"><span class="branch-num">2.</span>Desa Ekspor</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">3.</span>Desa Wisata Budaya</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
-      <button class="branch-node left-node" type="button" data-chart="Vokasi"><span class="branch-num">6.</span>Vokasi</button>
-      <button class="branch-node left-node" type="button" data-chart="PHC"><span class="branch-num">7.</span>PHC</button>
-      <button class="branch-node left-node" type="button" data-chart="Jalan Desa"><span class="branch-num">8.</span>Jalan Desa</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">9.</span>KKN Desa</button>
+      <button class="branch-node left-node" type="button" data-sub="layanan-dasar" aria-expanded="false"><span class="branch-num">1.</span>Layanan Dasar</button>
+      <button class="branch-node left-node" type="button" data-sub="sosial" aria-expanded="false"><span class="branch-num">2.</span>Sosial</button>
+      <button class="branch-node left-node" type="button" data-sub="ekonomi" aria-expanded="false"><span class="branch-num">3.</span>Ekonomi</button>
+      <button class="branch-node left-node" type="button" data-sub="lingkungan" aria-expanded="false"><span class="branch-num">4.</span>Lingkungan</button>
+      <button class="branch-node left-node" type="button" data-sub="aksesibilitas" aria-expanded="false"><span class="branch-num">5.</span>Aksesibilitas</button>
+      <button class="branch-node left-node" type="button" data-sub="tata-kelola" aria-expanded="false"><span class="branch-num">6.</span>Tata Kelola Pemerintahan Desa</button>
     </div>
 
     <div class="branches" id="branches" aria-hidden="true">
-      <button class="branch-node right-node" type="button" data-sub="layanan-dasar" aria-expanded="false"><span class="branch-num">1.</span>Layanan Dasar</button>
-      <button class="branch-node right-node" type="button" data-sub="sosial" aria-expanded="false"><span class="branch-num">2.</span>Sosial</button>
-      <button class="branch-node right-node" type="button" data-sub="ekonomi" aria-expanded="false"><span class="branch-num">3.</span>Ekonomi</button>
-      <button class="branch-node right-node" type="button" data-sub="lingkungan" aria-expanded="false"><span class="branch-num">4.</span>Lingkungan</button>
-      <button class="branch-node right-node" type="button" data-sub="aksesibilitas" aria-expanded="false"><span class="branch-num">5.</span>Aksesibilitas</button>
-      <button class="branch-node right-node" type="button" data-sub="tata-kelola" aria-expanded="false"><span class="branch-num">6.</span>Tata Kelola Pemerintahan Desa</button>
+      <button class="branch-node right-node" type="button" data-sub="hilirisasi" aria-expanded="false"><span class="branch-num">1.</span>Hilirisasi</button>
+      <button class="branch-node right-node" type="button" data-sub="desa-ekspor" aria-expanded="false"><span class="branch-num">2.</span>Desa Ekspor</button>
+      <button class="branch-node right-node" type="button"><span class="branch-num">3.</span>Desa Wisata Budaya</button>
+      <button class="branch-node right-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
+      <button class="branch-node right-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
+      <button class="branch-node right-node" type="button" data-chart="Vokasi"><span class="branch-num">6.</span>Vokasi</button>
+      <button class="branch-node right-node" type="button" data-chart="PHC"><span class="branch-num">7.</span>PHC</button>
+      <button class="branch-node right-node" type="button" data-chart="Jalan Desa"><span class="branch-num">8.</span>Jalan Desa</button>
+      <button class="branch-node right-node" type="button"><span class="branch-num">9.</span>KKN Desa</button>
     </div>
 
     <div class="sub-branches" id="subBranches" aria-hidden="true"></div>
