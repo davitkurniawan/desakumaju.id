@@ -81,6 +81,31 @@
       filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px rgba(34, 211, 238, 0.95));
     }
 
+    @keyframes mapRipple {
+      0% {
+        transform: scale(1);
+        opacity: 0.42;
+      }
+      100% {
+        transform: scale(1.16);
+        opacity: 0;
+      }
+    }
+
+    .lampung-wave {
+      fill: none;
+      stroke: rgba(103, 232, 249, 0.45);
+      stroke-width: 1.6;
+      stroke-linejoin: round;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapRipple 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .lampung-wave.wave-2 {
+      animation-delay: 2.4s;
+    }
+
     /* SVG connector layer */
     .tree-lines {
       position: absolute;
@@ -2158,12 +2183,20 @@
     });
     updateStageScale();
 
-    // Meteor trail effect along Lampung map border
+    // Meteor trail & radiating wave effect along Lampung map border
     (function initMapMeteor() {
       const lampungSvg = document.getElementById('lampungSvg');
       const outline = document.getElementById('lampungOutline');
       if (!lampungSvg || !outline) return;
       const d = outline.getAttribute('d');
+
+      ['', ' wave-2'].forEach((cls) => {
+        const w = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        w.setAttribute('d', d);
+        w.setAttribute('class', 'lampung-wave' + cls);
+        lampungSvg.appendChild(w);
+      });
+
       const totalLen = outline.getTotalLength();
       const maxTail = 190;
       const layers = [
