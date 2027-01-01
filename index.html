@@ -954,7 +954,7 @@
       <button class="branch-node left-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
       <button class="branch-node left-node" type="button" data-chart="Vokasi"><span class="branch-num">6.</span>Vokasi</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">7.</span>PHC</button>
+      <button class="branch-node left-node" type="button" data-chart="PHC"><span class="branch-num">7.</span>PHC</button>
       <button class="branch-node left-node" type="button" data-chart="Jalan Desa"><span class="branch-num">8.</span>Jalan Desa</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">9.</span>KKN Desa</button>
     </div>
@@ -1257,12 +1257,31 @@
         'Pesisir Barat': { '2025': 0, '2026': 380.6, '2027': 0, '2028': 0, '2029': 0 },
         'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
         'Metro': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
+      },
+      'PHC': {
+        'Semua Kab/Kota': { '2025': 500, '2026': 1566, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Tengah': { '2025': 88, '2026': 198, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Timur': { '2025': 83, '2026': 140, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Selatan': { '2025': 70, '2026': 142, '2027': 0, '2028': 0, '2029': 0 },
+        'Way Kanan': { '2025': 20, '2026': 162, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang': { '2025': 57, '2026': 103, '2027': 0, '2028': 0, '2029': 0 },
+        'Tanggamus': { '2025': 28, '2026': 129, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Utara': { '2025': 15, '2026': 139, '2027': 0, '2028': 0, '2029': 0 },
+        'Pringsewu': { '2025': 22, '2026': 115, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesawaran': { '2025': 30, '2026': 98, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Barat': { '2025': 17, '2026': 104, '2027': 0, '2028': 0, '2029': 0 },
+        'Mesuji': { '2025': 42, '2026': 69, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang Barat': { '2025': 11, '2026': 90, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesisir Barat': { '2025': 10, '2026': 58, '2027': 0, '2028': 0, '2029': 0 },
+        'Metro': { '2025': 5, '2026': 15, '2027': 0, '2028': 0, '2029': 0 },
+        'Bandar Lampung': { '2025': 2, '2026': 4, '2027': 0, '2028': 0, '2029': 0 }
       }
     };
 
     const CHART_UNITS = {
       'Vokasi': 'Pelatihan',
-      'Jalan Desa': 'Meter'
+      'Jalan Desa': 'Meter',
+      'PHC': 'Titik'
     };
 
     const YEARS = ['2025', '2026', '2027', '2028', '2029'];
@@ -1685,7 +1704,7 @@
       // Grouped Glassmorphism Column Chart across Kab/Kota: 2025 (violet) vs 2026 (cyan)
       const regions = Object.keys(SHORT_REGION);
       const maxRegionVal = Math.max(...regions.map((r) => Math.max((dataset[r] || {})['2025'] || 0, (dataset[r] || {})['2026'] || 0)), 1);
-      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal <= 30 ? 30 : maxRegionVal > 1000 ? Math.ceil(maxRegionVal / 2000) * 2000 : Math.ceil(maxRegionVal / 5) * 5;
+      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal <= 30 ? 30 : maxRegionVal <= 200 ? Math.ceil(maxRegionVal / 50) * 50 : maxRegionVal > 1000 ? Math.ceil(maxRegionVal / 2000) * 2000 : Math.ceil(maxRegionVal / 5) * 5;
       const W = 760, H = 270;
       const padL = yMax >= 1000 ? 48 : 36, padR = 16, padT = 24, padB = 46;
       const plotW = W - padL - padR;
@@ -1748,7 +1767,7 @@
           svgHtml += `<rect x="${x26}" y="${y26Bar}" width="${barW}" height="${h26}" rx="4" fill="url(#bar2026Grad)" stroke="rgba(103,232,249,0.8)" stroke-width="1" />`;
         }
 
-        if (isSel || (!hasSelection && (v26 >= 10 || yMax <= 10))) {
+        if (isSel || (!hasSelection && (v26 >= yMax * 0.45 || yMax <= 10))) {
           if (v26 > 0) {
             const lbl26 = yMax >= 1000 ? Math.round(v26).toLocaleString('id-ID') : v26;
             svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;">${lbl26}</text>`;
