@@ -376,9 +376,11 @@
         0 8px 24px rgba(2, 6, 23, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
       font-size: 0.9rem;
       font-weight: 500;
       white-space: nowrap;
+      cursor: default;
       opacity: 0;
       transform: translateX(-14px) scale(0.96);
       transition:
@@ -386,6 +388,15 @@
         transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
         background 0.18s ease,
         border-color 0.18s ease;
+    }
+
+    .sub-node[data-chart] {
+      cursor: pointer;
+    }
+
+    .sub-node[data-chart]:hover {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(186, 230, 253, 0.45);
     }
 
     .sub-node:hover {
@@ -396,6 +407,176 @@
     .sub-node.visible {
       opacity: 1;
       transform: translateX(0) scale(1);
+    }
+
+    /* Chart Mode: hide tree, show glassmorphism chart */
+    .stage.chart-mode .tree-lines,
+    .stage.chart-mode .glass-circle,
+    .stage.chart-mode .left-branches,
+    .stage.chart-mode .branches,
+    .stage.chart-mode .sub-branches {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    .chart-panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -48%) scale(0.96);
+      width: min(760px, 90vw);
+      padding: 30px 34px 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow:
+        0 24px 64px rgba(2, 6, 23, 0.42),
+        0 0 40px rgba(56, 189, 248, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.chart-mode .chart-panel {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      letter-spacing: -0.02em;
+    }
+
+    .chart-sub {
+      font-size: 0.82rem;
+      color: rgba(186, 230, 253, 0.78);
+      margin-top: 3px;
+    }
+
+    .chart-back {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chart-back:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(186, 230, 253, 0.48);
+    }
+
+    .chart-body {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .y-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 0 34px;
+      text-align: right;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .plot-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bars-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 10px 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .grid-line {
+      width: 1px;
+      height: 100%;
+      border-left: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .grid-line:first-child {
+      border-left: none;
+    }
+
+    .bar-row {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(125, 211, 252, 0.85));
+      border: 1px solid rgba(186, 230, 253, 0.55);
+      border-left: none;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-val {
+      margin-left: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(224, 242, 254, 0.92);
+      opacity: 0;
+      transition: opacity 0.25s ease 0.35s;
+    }
+
+    .stage.chart-mode .bar-val {
+      opacity: 1;
+    }
+
+    .x-labels {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     /* Proportional Laptop-Identical Scaling on Mobile/Tablet */
@@ -484,6 +665,11 @@
         max-width: 230px;
         white-space: normal;
       }
+
+      .chart-panel {
+        width: 650px;
+        padding: 26px 28px 24px;
+      }
     }
   </style>
 </head>
@@ -522,6 +708,45 @@
     </div>
 
     <div class="sub-branches" id="subBranches" aria-hidden="true"></div>
+
+    <section class="chart-panel" id="chartPanel" aria-hidden="true">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title" id="chartTitle">Bed Dryer</h2>
+          <div class="chart-sub">Proyeksi & Capaian Tahun 2025 – 2029 (Skala 0 – 500)</div>
+        </div>
+        <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+      </div>
+      <div class="chart-body">
+        <div class="y-labels" id="chartYLabels">
+          <span>2025</span>
+          <span>2026</span>
+          <span>2027</span>
+          <span>2028</span>
+          <span>2029</span>
+        </div>
+        <div class="plot-area">
+          <div class="bars-stack" id="chartBars">
+            <div class="grid-lines">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+            </div>
+          </div>
+          <div class="x-labels">
+            <span>0</span>
+            <span>100</span>
+            <span>200</span>
+            <span>300</span>
+            <span>400</span>
+            <span>500</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -594,6 +819,16 @@
       ]
     };
 
+    const CHARTS = {
+      'Bed Dryer': [
+        { year: '2025', value: 120 },
+        { year: '2026', value: 210 },
+        { year: '2027', value: 310 },
+        { year: '2028', value: 405 },
+        { year: '2029', value: 480 }
+      ]
+    };
+
     const stage = document.getElementById('stage');
     const rootCircle = document.getElementById('rootCircle');
     const leftBranches = document.getElementById('leftBranches');
@@ -603,6 +838,10 @@
     const allBranchNodes = Array.from(document.querySelectorAll('.branch-node'));
     const subBranches = document.getElementById('subBranches');
     const svg = document.getElementById('treeSvg');
+    const chartPanel = document.getElementById('chartPanel');
+    const chartTitle = document.getElementById('chartTitle');
+    const chartBars = document.getElementById('chartBars');
+    const chartBackBtn = document.getElementById('chartBackBtn');
 
     let isExpanded = false;
     let activeSubKey = null;
@@ -835,9 +1074,14 @@
 
       const subNodes = [];
       SUB_ITEMS[key].forEach((label) => {
-        const el = document.createElement('div');
+        const el = document.createElement('button');
+        el.type = 'button';
         el.className = 'sub-node';
         el.textContent = label;
+        if (CHARTS[label]) {
+          el.dataset.chart = label;
+          el.addEventListener('click', () => openChart(label));
+        }
         subBranches.appendChild(el);
         subNodes.push(el);
         level2Links.push(buildLinkPair());
@@ -904,6 +1148,39 @@
           animateSync(350);
         }
       });
+    });
+
+    function openChart(label) {
+      const series = CHARTS[label];
+      if (!series) return;
+      chartTitle.textContent = label;
+
+      chartBars.querySelectorAll('.bar-row').forEach((r) => r.remove());
+      series.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        const val = document.createElement('span');
+        val.className = 'bar-val';
+        val.textContent = item.value;
+        row.appendChild(fill);
+        row.appendChild(val);
+        chartBars.appendChild(row);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fill.style.width = `${Math.min(100, (item.value / 500) * 100)}%`;
+          });
+        });
+      });
+
+      stage.classList.add('chart-mode');
+      chartPanel.setAttribute('aria-hidden', 'false');
+    }
+
+    chartBackBtn.addEventListener('click', () => {
+      stage.classList.remove('chart-mode');
+      chartPanel.setAttribute('aria-hidden', 'true');
     });
 
     window.addEventListener('resize', () => {
