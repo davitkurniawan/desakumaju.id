@@ -106,6 +106,18 @@
       animation-delay: 2.4s;
     }
 
+    .glass-circle::before,
+    .glass-circle::after,
+    .lampung-wave {
+      transition: filter 0.25s ease;
+    }
+
+    body.waves-hidden .glass-circle::before,
+    body.waves-hidden .glass-circle::after,
+    body.waves-hidden .lampung-wave {
+      filter: opacity(0);
+    }
+
     /* SVG connector layer */
     .tree-lines {
       position: absolute;
@@ -2222,6 +2234,15 @@
         );
       });
     })();
+
+    let mouseIdleTimer = null;
+    window.addEventListener('mousemove', () => {
+      document.body.classList.add('waves-hidden');
+      if (mouseIdleTimer) clearTimeout(mouseIdleTimer);
+      mouseIdleTimer = setTimeout(() => {
+        document.body.classList.remove('waves-hidden');
+      }, 400);
+    }, { passive: true });
   </script>
 </body>
 </html>
