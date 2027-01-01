@@ -947,7 +947,7 @@
       <button class="branch-node left-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
       <button class="branch-node left-node" type="button" data-chart="Vokasi"><span class="branch-num">6.</span>Vokasi</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">7.</span>PHC</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">8.</span>Jalan Desa</button>
+      <button class="branch-node left-node" type="button" data-chart="Jalan Desa"><span class="branch-num">8.</span>Jalan Desa</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">9.</span>KKN Desa</button>
     </div>
 
@@ -1229,11 +1229,30 @@
         'Tulang Bawang Barat': { '2025': 1, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
         'Bandar Lampung': { '2025': 2, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
         'Metro': { '2025': 1, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
+      },
+      'Jalan Desa': {
+        'Semua Kab/Kota': { '2025': 6455.91, '2026': 24619.87, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Timur': { '2025': 840.94, '2026': 7779.93, '2027': 0, '2028': 0, '2029': 0 },
+        'Pringsewu': { '2025': 1288.74, '2026': 2645.97, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Tengah': { '2025': 773.03, '2026': 2098.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Selatan': { '2025': 1392.81, '2026': 1110.91, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang Barat': { '2025': 0, '2026': 2353.88, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Utara': { '2025': 1142.02, '2026': 1100.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Tanggamus': { '2025': 332.73, '2026': 1580.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang': { '2025': 110.91, '2026': 1650.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Way Kanan': { '2025': 110.91, '2026': 1427.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesawaran': { '2025': 352.91, '2026': 834.7, '2027': 0, '2028': 0, '2029': 0 },
+        'Mesuji': { '2025': 0, '2026': 958.88, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Barat': { '2025': 110.91, '2026': 700.0, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesisir Barat': { '2025': 0, '2026': 380.6, '2027': 0, '2028': 0, '2029': 0 },
+        'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Metro': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
       }
     };
 
     const CHART_UNITS = {
-      'Vokasi': 'Pelatihan'
+      'Vokasi': 'Pelatihan',
+      'Jalan Desa': 'Meter'
     };
 
     const YEARS = ['2025', '2026', '2027', '2028', '2029'];
@@ -1604,6 +1623,10 @@
       return d;
     }
 
+    function fmtNum(n) {
+      return Number.isInteger(n) ? n.toLocaleString('id-ID') : n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function renderDashboard(dataset, regionName) {
       const counts = dataset[regionName];
       if (!counts) return;
@@ -1616,16 +1639,16 @@
       const unitLower = unitLabel.toLowerCase();
 
       chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
-      chartSub.textContent = `2025: ${y2025} ${unitLower} · 2026: ${y2026} ${unitLower}`;
+      chartSub.textContent = `2025: ${fmtNum(y2025)} ${unitLower} · 2026: ${fmtNum(y2026)} ${unitLower}`;
 
       const allCounts = dataset['Semua Kab/Kota'] || {};
-      legend2025.textContent = `2025 (${allCounts['2025'] || 0})`;
-      legend2026.textContent = `2026 (${allCounts['2026'] || 0})`;
+      legend2025.textContent = `2025 (${fmtNum(allCounts['2025'] || 0)})`;
+      legend2026.textContent = `2026 (${fmtNum(allCounts['2026'] || 0)})`;
 
       kpi1Label.textContent = `Total ${activeChartLabel}`;
-      kpi1Value.textContent = `${total} ${unitLabel}`;
-      kpi2Value.textContent = `${y2026} ${unitLabel}`;
-      profileRing.textContent = total;
+      kpi1Value.textContent = `${fmtNum(total)} ${unitLabel}`;
+      kpi2Value.textContent = `${fmtNum(y2026)} ${unitLabel}`;
+      profileRing.textContent = total >= 1000 ? `${(total / 1000).toFixed(1).replace('.', ',')}k` : fmtNum(total);
       profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
       const recipientCount = Object.keys(SHORT_REGION).filter((r) => ((dataset[r] || {})['2025'] || 0) + ((dataset[r] || {})['2026'] || 0) > 0).length;
       profileSub.textContent = `${recipientCount} Kab/Kota Penerima`;
@@ -1637,9 +1660,9 @@
       // Grouped Glassmorphism Column Chart across Kab/Kota: 2025 (violet) vs 2026 (cyan)
       const regions = Object.keys(SHORT_REGION);
       const maxRegionVal = Math.max(...regions.map((r) => Math.max((dataset[r] || {})['2025'] || 0, (dataset[r] || {})['2026'] || 0)), 1);
-      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal > 30 ? Math.ceil(maxRegionVal / 5) * 5 : 30;
+      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal <= 30 ? 30 : maxRegionVal > 1000 ? Math.ceil(maxRegionVal / 2000) * 2000 : Math.ceil(maxRegionVal / 5) * 5;
       const W = 760, H = 270;
-      const padL = 36, padR = 16, padT = 24, padB = 46;
+      const padL = yMax >= 1000 ? 48 : 36, padR = 16, padT = 24, padB = 46;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const groupW = plotW / regions.length;
@@ -1702,10 +1725,12 @@
 
         if (isSel || (!hasSelection && (v26 >= 10 || yMax <= 10))) {
           if (v26 > 0) {
-            svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;">${v26}</text>`;
+            const lbl26 = yMax >= 1000 ? Math.round(v26).toLocaleString('id-ID') : v26;
+            svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;">${lbl26}</text>`;
           }
           if (isSel && v25 > 0) {
-            svgHtml += `<text x="${x25 + barW / 2}" y="${y25Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;fill:#e9d5ff;">${v25}</text>`;
+            const lbl25 = yMax >= 1000 ? Math.round(v25).toLocaleString('id-ID') : v25;
+            svgHtml += `<text x="${x25 + barW / 2}" y="${y25Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;fill:#e9d5ff;">${lbl25}</text>`;
           }
         }
 
@@ -1739,7 +1764,7 @@
           <span class="region-dot"></span>
           <div>
             <div class="region-name">${region}</div>
-            <div class="region-meta">${total} ${unitLower} (2025: ${counts['2025']} · 2026: ${counts['2026']})</div>
+            <div class="region-meta">${fmtNum(total)} ${unitLower} (2025: ${fmtNum(counts['2025'])} · 2026: ${fmtNum(counts['2026'])})</div>
           </div>
         `;
         btn.addEventListener('click', () => renderDashboard(dataset, region));
