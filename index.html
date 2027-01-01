@@ -424,10 +424,10 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -48%) scale(0.96);
-      width: min(1120px, 94vw);
+      width: min(1140px, 94vw);
       height: min(640px, 86vh);
       display: grid;
-      grid-template-columns: 195px 1fr 270px;
+      grid-template-columns: 1fr 290px;
       gap: 18px;
       z-index: 6;
       opacity: 0;
@@ -452,74 +452,42 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
-    /* Left Sidebar */
-    .dash-sidebar {
-      padding: 24px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
     .dash-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.95);
-      margin-bottom: 28px;
     }
 
     .dash-ring {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      border: 4px solid #22d3ee;
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+      border: 3.5px solid #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
       flex-shrink: 0;
     }
 
-    .dash-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .dash-nav-btn {
+    .dash-top-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: rgba(255, 255, 255, 0.68);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-    }
-
-    .dash-nav-btn:hover,
-    .dash-nav-btn.active {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(186, 230, 253, 0.22);
-      color: rgba(255, 255, 255, 0.96);
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 14px;
     }
 
     .chart-back {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: rgba(255, 255, 255, 0.92);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
@@ -886,29 +854,6 @@
         gap: 12px;
       }
 
-      .dash-sidebar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-        gap: 10px;
-      }
-
-      .dash-nav {
-        display: none;
-      }
-
-      .dash-brand {
-        margin-bottom: 0;
-        flex-shrink: 0;
-      }
-
-      .chart-back {
-        width: auto;
-        flex-shrink: 0;
-        padding: 8px 16px;
-      }
-
       .dash-center,
       .dash-chart-card,
       .dash-right,
@@ -917,7 +862,7 @@
       }
 
       .dash-center {
-        grid-template-rows: 260px 88px;
+        grid-template-rows: 265px 88px;
         gap: 12px;
       }
 
@@ -1017,30 +962,13 @@
     <div class="sub-branches" id="subBranches" aria-hidden="true"></div>
 
     <section class="chart-panel" id="chartPanel" aria-hidden="true">
-      <!-- Left Glass Sidebar -->
-      <aside class="bento-glass dash-sidebar">
-        <div>
-          <div class="dash-brand">
-            <span class="dash-ring"></span>
-            <span>desakumaju</span>
-          </div>
-          <div class="dash-nav">
-            <button class="dash-nav-btn active" type="button" data-region="Semua Kab/Kota">Ringkasan</button>
-            <button class="dash-nav-btn" type="button" data-region="Lampung Tengah">Lampung Tengah</button>
-            <button class="dash-nav-btn" type="button" data-region="Lampung Selatan">Lampung Selatan</button>
-            <button class="dash-nav-btn" type="button" data-region="Lampung Timur">Lampung Timur</button>
-          </div>
-        </div>
-        <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
-      </aside>
-
-      <!-- Center Chart + KPI Cards -->
+      <!-- Main Wide Chart + KPI Cards -->
       <div class="dash-center">
         <div class="bento-glass dash-chart-card">
           <div class="chart-head-row">
             <div>
               <h2 class="chart-title" id="chartTitle">Bed Dryer — Semua Kab/Kota</h2>
-              <div class="chart-sub" id="chartSub">Perbandingan Capaian Tahun 2025 & 2026</div>
+              <div class="chart-sub" id="chartSub">2025: 34 unit · 2026: 100 unit</div>
             </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot y2025"></span>2025 (34)</span>
@@ -1048,7 +976,7 @@
             </div>
           </div>
           <div class="spline-wrap">
-            <svg class="spline-svg" id="splineSvg" viewBox="0 0 560 260" preserveAspectRatio="none"></svg>
+            <svg class="spline-svg" id="splineSvg" viewBox="0 0 760 270" preserveAspectRatio="none"></svg>
           </div>
         </div>
 
@@ -1064,8 +992,15 @@
         </div>
       </div>
 
-      <!-- Right Region Activity Panel -->
+      <!-- Single Right Region Sidebar -->
       <aside class="bento-glass dash-right">
+        <div class="dash-top-row">
+          <div class="dash-brand">
+            <span class="dash-ring"></span>
+            <span>desakumaju</span>
+          </div>
+          <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+        </div>
         <div class="dash-profile">
           <div class="profile-ring" id="profileRing">134</div>
           <div class="profile-title" id="profileTitle">Provinsi Lampung</div>
@@ -1190,7 +1125,6 @@
     const profileRing = document.getElementById('profileRing');
     const profileTitle = document.getElementById('profileTitle');
     const regionList = document.getElementById('regionList');
-    const dashNavBtns = Array.from(document.querySelectorAll('.dash-nav-btn'));
     const chartBackBtn = document.getElementById('chartBackBtn');
     let activeChartLabel = null;
 
@@ -1545,7 +1479,6 @@
       profileRing.textContent = total;
       profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
 
-      dashNavBtns.forEach((b) => b.classList.toggle('active', b.dataset.region === regionName));
       regionList.querySelectorAll('.region-item').forEach((item) => {
         item.classList.toggle('active', item.dataset.region === regionName);
       });
@@ -1553,8 +1486,8 @@
       // Dual-curve comparison across Kab/Kota: Curve 1 = 2025 (violet), Curve 2 = 2026 (cyan)
       const regions = Object.keys(SHORT_REGION);
       const yMax = 30;
-      const W = 560, H = 260;
-      const padL = 34, padR = 18, padT = 22, padB = 46;
+      const W = 760, H = 270;
+      const padL = 36, padR = 22, padT = 22, padB = 46;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -1657,13 +1590,6 @@
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');
     }
-
-    dashNavBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!activeChartLabel || !CHARTS[activeChartLabel]) return;
-        renderDashboard(CHARTS[activeChartLabel], btn.dataset.region);
-      });
-    });
 
     chartBackBtn.addEventListener('click', () => {
       stage.classList.remove('chart-mode');
