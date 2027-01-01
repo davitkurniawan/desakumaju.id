@@ -643,6 +643,14 @@
       letter-spacing: -0.02em;
     }
 
+    .kpi-sub-val {
+      font-size: 12pt;
+      font-weight: 500;
+      color: rgba(186, 230, 253, 0.88);
+      margin-bottom: 2px;
+      display: none;
+    }
+
     /* Right Activity / Region Sidebar */
     .dash-right {
       padding: 22px 18px;
@@ -984,10 +992,12 @@
         <div class="dash-kpis">
           <div class="bento-glass kpi-card">
             <div class="kpi-label" id="kpi1Label">Total Bed Dryer</div>
+            <div class="kpi-sub-val" id="kpi1SubVal"></div>
             <div class="kpi-value" id="kpi1Value">134 Unit</div>
           </div>
           <div class="bento-glass kpi-card">
             <div class="kpi-label" id="kpi2Label">Capaian 2026</div>
+            <div class="kpi-sub-val" id="kpi2SubVal"></div>
             <div class="kpi-value" id="kpi2Value">100 Unit</div>
           </div>
         </div>
@@ -1273,7 +1283,9 @@
     const legend2026 = document.getElementById('legend2026');
     const splineSvg = document.getElementById('splineSvg');
     const kpi1Label = document.getElementById('kpi1Label');
+    const kpi1SubVal = document.getElementById('kpi1SubVal');
     const kpi1Value = document.getElementById('kpi1Value');
+    const kpi2SubVal = document.getElementById('kpi2SubVal');
     const kpi2Value = document.getElementById('kpi2Value');
     const profileRing = document.getElementById('profileRing');
     const profileTitle = document.getElementById('profileTitle');
@@ -1646,8 +1658,21 @@
       legend2026.textContent = `2026 (${fmtNum(allCounts['2026'] || 0)})`;
 
       kpi1Label.textContent = `Total ${activeChartLabel}`;
-      kpi1Value.textContent = `${fmtNum(total)} ${unitLabel}`;
-      kpi2Value.textContent = `${fmtNum(y2026)} ${unitLabel}`;
+      if (activeChartLabel === 'Jalan Desa') {
+        const kmTotal = (total / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const km2026 = (y2026 / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        kpi1SubVal.textContent = `${fmtNum(total)} Meter`;
+        kpi1SubVal.style.display = 'block';
+        kpi1Value.textContent = `${kmTotal} Km`;
+        kpi2SubVal.textContent = `${fmtNum(y2026)} Meter`;
+        kpi2SubVal.style.display = 'block';
+        kpi2Value.textContent = `${km2026} Km`;
+      } else {
+        kpi1SubVal.style.display = 'none';
+        kpi1Value.textContent = `${fmtNum(total)} ${unitLabel}`;
+        kpi2SubVal.style.display = 'none';
+        kpi2Value.textContent = `${fmtNum(y2026)} ${unitLabel}`;
+      }
       profileRing.textContent = total >= 1000 ? `${(total / 1000).toFixed(1).replace('.', ',')}k` : fmtNum(total);
       profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
       const recipientCount = Object.keys(SHORT_REGION).filter((r) => ((dataset[r] || {})['2025'] || 0) + ((dataset[r] || {})['2026'] || 0) > 0).length;
