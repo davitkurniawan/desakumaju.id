@@ -1020,7 +1020,7 @@
         'Bed Dryer',
         'Rice Milling Unit',
         'Pakan Unggas (Pelet Tenggelam)',
-        'Pakan Ikan (Pelet Tenggelam)',
+        'Pakan Ikan (Pelet Apung)',
         'Pakan Ternak (Mesin Pencacah)'
       ],
       'desa-ekspor': [
@@ -1136,9 +1136,26 @@
         'Metro': { '2025': 0, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
         'Lampung Barat': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
         'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
+      },
+      'Pakan Ikan (Pelet Apung)': {
+        'Semua Kab/Kota': { '2025': 0, '2026': 8, '2027': 0, '2028': 0, '2029': 0 },
+        'Mesuji': { '2025': 0, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Tengah': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Selatan': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Timur': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesawaran': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Pringsewu': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Metro': { '2025': 0, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Utara': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Tanggamus': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang Barat': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Way Kanan': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Barat': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesisir Barat': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
       }
     };
-    CHARTS['Pakan Ikan (Pelet Tenggelam)'] = CHARTS['Pakan Unggas (Pelet Tenggelam)'];
 
     const YEARS = ['2025', '2026', '2027', '2028', '2029'];
 
@@ -1530,7 +1547,7 @@
       // Grouped Glassmorphism Column Chart across Kab/Kota: 2025 (violet) vs 2026 (cyan)
       const regions = Object.keys(SHORT_REGION);
       const maxRegionVal = Math.max(...regions.map((r) => Math.max((dataset[r] || {})['2025'] || 0, (dataset[r] || {})['2026'] || 0)), 1);
-      const yMax = maxRegionVal > 30 ? Math.ceil(maxRegionVal / 5) * 5 : 30;
+      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal > 30 ? Math.ceil(maxRegionVal / 5) * 5 : 30;
       const W = 760, H = 270;
       const padL = 36, padR = 16, padT = 24, padB = 46;
       const plotW = W - padL - padR;
@@ -1593,7 +1610,7 @@
           svgHtml += `<rect x="${x26}" y="${y26Bar}" width="${barW}" height="${h26}" rx="4" fill="url(#bar2026Grad)" stroke="rgba(103,232,249,0.8)" stroke-width="1" />`;
         }
 
-        if (isSel || (!hasSelection && v26 >= 10)) {
+        if (isSel || (!hasSelection && (v26 >= 10 || yMax <= 10))) {
           if (v26 > 0) {
             svgHtml += `<text x="${x26 + barW / 2}" y="${y26Bar - 6}" text-anchor="middle" class="spline-val-text" style="font-size:10.5px;">${v26}</text>`;
           }
