@@ -572,19 +572,68 @@
       overflow: visible;
     }
 
+    .chart-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.y2025 {
+      background: #a78bfa;
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.9);
+    }
+
+    .legend-dot.y2026 {
+      background: #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.9);
+    }
+
     .spline-line {
       fill: none;
       stroke: #22d3ee;
-      stroke-width: 3;
+      stroke-width: 2.8;
       stroke-linecap: round;
-      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.85));
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.85));
+    }
+
+    .spline-line.y2025 {
+      stroke: #a78bfa;
+      filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.85));
     }
 
     .spline-dot {
       fill: #e0f2fe;
       stroke: #22d3ee;
-      stroke-width: 2.5;
-      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.95));
+      stroke-width: 2;
+      filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.95));
+    }
+
+    .spline-dot.y2025 {
+      fill: #f3e8ff;
+      stroke: #a78bfa;
+      filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.95));
     }
 
     .spline-axis-text {
@@ -974,12 +1023,18 @@
       <!-- Center Chart + KPI Cards -->
       <div class="dash-center">
         <div class="bento-glass dash-chart-card">
-          <div>
-            <h2 class="chart-title" id="chartTitle">Bed Dryer — Semua Kab/Kota</h2>
-            <div class="chart-sub" id="chartSub">+194.1% kenaikan realisasi di tahun 2026</div>
+          <div class="chart-head-row">
+            <div>
+              <h2 class="chart-title" id="chartTitle">Bed Dryer — Semua Kab/Kota</h2>
+              <div class="chart-sub" id="chartSub">Perbandingan Capaian Tahun 2025 & 2026</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot y2025"></span>2025 (34)</span>
+              <span class="legend-item"><span class="legend-dot y2026"></span>2026 (100)</span>
+            </div>
           </div>
           <div class="spline-wrap">
-            <svg class="spline-svg" id="splineSvg" viewBox="0 0 540 280" preserveAspectRatio="none"></svg>
+            <svg class="spline-svg" id="splineSvg" viewBox="0 0 560 260" preserveAspectRatio="none"></svg>
           </div>
         </div>
 
@@ -1430,6 +1485,34 @@
       });
     });
 
+    const SHORT_REGION = {
+      'Lampung Tengah': 'LamTeng',
+      'Lampung Selatan': 'LamSel',
+      'Lampung Timur': 'LamTim',
+      'Mesuji': 'Mesuji',
+      'Lampung Utara': 'LamUt',
+      'Tulang Bawang': 'TuBa',
+      'Tanggamus': 'Tgms',
+      'Pesawaran': 'Pswr',
+      'Tulang Bawang Barat': 'Tubaba',
+      'Pringsewu': 'Prsw',
+      'Way Kanan': 'WayK',
+      'Lampung Barat': 'LamBar',
+      'Pesisir Barat': 'PesBar',
+      'Metro': 'Metro'
+    };
+
+    function buildSmoothPath(pts) {
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      return d;
+    }
+
     function renderDashboard(dataset, regionName) {
       const counts = dataset[regionName];
       if (!counts) return;
@@ -1439,14 +1522,11 @@
       const y2026 = counts['2026'] || 0;
 
       chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
-      const maxVal = Math.max(...YEARS.map((yr) => counts[yr] || 0), 0);
-      const yMax = maxVal <= 10 ? 10 : maxVal <= 30 ? 30 : maxVal <= 100 ? 100 : Math.ceil(maxVal / 50) * 50;
-
       if (y2025 > 0) {
         const pct = (((y2026 - y2025) / y2025) * 100).toFixed(1);
-        chartSub.textContent = `${y2026 >= y2025 ? '+' : ''}${pct}% perubahan tahun 2026 dibanding 2025`;
+        chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit (${y2026 >= y2025 ? '+' : ''}${pct}%)`;
       } else {
-        chartSub.textContent = `Capaian tahun 2025 – 2029 (Skala 0 – ${yMax})`;
+        chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit`;
       }
 
       kpi1Value.textContent = `${total} Unit`;
@@ -1459,34 +1539,40 @@
         item.classList.toggle('active', item.dataset.region === regionName);
       });
 
-      // Render glowing cyan smooth spline area chart (X: 2025..2029, Y: 0..yMax)
-      const W = 540, H = 260;
-      const padL = 42, padR = 24, padT = 22, padB = 34;
+      // Dual-curve comparison across Kab/Kota: Curve 1 = 2025 (violet), Curve 2 = 2026 (cyan)
+      const regions = Object.keys(SHORT_REGION);
+      const yMax = 30;
+      const W = 560, H = 260;
+      const padL = 34, padR = 18, padT = 22, padB = 46;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      const pts = YEARS.map((yr, i) => {
-        const val = counts[yr] || 0;
-        const x = padL + (i / (YEARS.length - 1)) * plotW;
-        const y = padT + plotH - (Math.min(yMax, val) / yMax) * plotH;
-        return { x, y, val, yr };
+      const pts2025 = [];
+      const pts2026 = [];
+
+      regions.forEach((reg, i) => {
+        const c = dataset[reg] || {};
+        const v25 = c['2025'] || 0;
+        const v26 = c['2026'] || 0;
+        const x = padL + (i / (regions.length - 1)) * plotW;
+        pts2025.push({ x, y: padT + plotH - (Math.min(yMax, v25) / yMax) * plotH, val: v25, reg });
+        pts2026.push({ x, y: padT + plotH - (Math.min(yMax, v26) / yMax) * plotH, val: v26, reg });
       });
 
-      let lineD = `M ${pts[0].x} ${pts[0].y}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        const cx = (p0.x + p1.x) / 2;
-        lineD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-      }
-      const areaD = `${lineD} L ${pts[pts.length - 1].x} ${padT + plotH} L ${pts[0].x} ${padT + plotH} Z`;
+      const line25 = buildSmoothPath(pts2025);
+      const line26 = buildSmoothPath(pts2026);
+      const area25 = `${line25} L ${pts2025[pts2025.length - 1].x} ${padT + plotH} L ${pts2025[0].x} ${padT + plotH} Z`;
+      const area26 = `${line26} L ${pts2026[pts2026.length - 1].x} ${padT + plotH} L ${pts2026[0].x} ${padT + plotH} Z`;
 
-      const step = yMax / 5;
-      const yTicks = [0, step, step * 2, step * 3, step * 4, yMax];
+      const yTicks = [0, 6, 12, 18, 24, 30];
       let svgHtml = `
         <defs>
+          <linearGradient id="violetArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+          </linearGradient>
           <linearGradient id="cyanArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.42" />
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.38" />
             <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
           </linearGradient>
         </defs>
@@ -1498,13 +1584,35 @@
         svgHtml += `<text x="${padL - 8}" y="${ty + 4}" text-anchor="end" class="spline-axis-text">${t}</text>`;
       });
 
-      svgHtml += `<path d="${areaD}" fill="url(#cyanArea)" />`;
-      svgHtml += `<path d="${lineD}" class="spline-line" />`;
+      svgHtml += `<path d="${area25}" fill="url(#violetArea)" />`;
+      svgHtml += `<path d="${area26}" fill="url(#cyanArea)" />`;
+      svgHtml += `<path d="${line25}" class="spline-line y2025" />`;
+      svgHtml += `<path d="${line26}" class="spline-line" />`;
 
-      pts.forEach((p) => {
-        svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" class="spline-dot" />`;
-        svgHtml += `<text x="${p.x}" y="${p.y - 11}" text-anchor="middle" class="spline-val-text">${p.val}</text>`;
-        svgHtml += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" class="spline-axis-text">${p.yr}</text>`;
+      regions.forEach((reg, i) => {
+        const p25 = pts2025[i];
+        const p26 = pts2026[i];
+        const isSel = regionName === reg;
+        const rDot = isSel ? 5.5 : 3.5;
+
+        if (isSel) {
+          svgHtml += `<line x1="${p26.x}" y1="${padT}" x2="${p26.x}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.28)" stroke-dasharray="2 3" />`;
+        }
+
+        svgHtml += `<circle cx="${p25.x}" cy="${p25.y}" r="${rDot}" class="spline-dot y2025" />`;
+        svgHtml += `<circle cx="${p26.x}" cy="${p26.y}" r="${rDot}" class="spline-dot" />`;
+
+        if (isSel || p26.val >= 10) {
+          svgHtml += `<text x="${p26.x}" y="${p26.y - 9}" text-anchor="middle" class="spline-val-text">${p26.val}</text>`;
+        }
+        if (isSel && p25.val > 0) {
+          svgHtml += `<text x="${p25.x}" y="${p25.y + 15}" text-anchor="middle" class="spline-val-text" style="fill:#e9d5ff;">${p25.val}</text>`;
+        }
+
+        const lx = p26.x;
+        const ly = H - 18;
+        const labelFill = isSel ? '#67e8f9' : 'rgba(255,255,255,0.62)';
+        svgHtml += `<text x="${lx}" y="${ly}" text-anchor="end" transform="rotate(-28 ${lx} ${ly})" class="spline-axis-text" style="font-size:9.5px;fill:${labelFill};">${SHORT_REGION[reg]}</text>`;
       });
 
       splineSvg.innerHTML = svgHtml;
