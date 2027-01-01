@@ -1538,12 +1538,7 @@
       const y2026 = counts['2026'] || 0;
 
       chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
-      if (y2025 > 0) {
-        const pct = (((y2026 - y2025) / y2025) * 100).toFixed(1);
-        chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit (${y2026 >= y2025 ? '+' : ''}${pct}%)`;
-      } else {
-        chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit`;
-      }
+      chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit`;
 
       kpi1Value.textContent = `${total} Unit`;
       kpi2Value.textContent = `${y2026} Unit`;
