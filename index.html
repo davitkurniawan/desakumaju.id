@@ -945,7 +945,7 @@
       <button class="branch-node left-node" type="button"><span class="branch-num">3.</span>Desa Wisata Budaya</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">4.</span>Desa Tapis</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">5.</span>Desa Gema</button>
-      <button class="branch-node left-node" type="button"><span class="branch-num">6.</span>Vokasi</button>
+      <button class="branch-node left-node" type="button" data-chart="Vokasi"><span class="branch-num">6.</span>Vokasi</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">7.</span>PHC</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">8.</span>Jalan Desa</button>
       <button class="branch-node left-node" type="button"><span class="branch-num">9.</span>KKN Desa</button>
@@ -1211,7 +1211,29 @@
         'Lampung Barat': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
         'Pesisir Barat': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
         'Bandar Lampung': { '2025': 0, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
+      },
+      'Vokasi': {
+        'Semua Kab/Kota': { '2025': 58, '2026': 33, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Selatan': { '2025': 8, '2026': 7, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Timur': { '2025': 6, '2026': 4, '2027': 0, '2028': 0, '2029': 0 },
+        'Tanggamus': { '2025': 9, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Utara': { '2025': 6, '2026': 3, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesawaran': { '2025': 3, '2026': 4, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Barat': { '2025': 5, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Lampung Tengah': { '2025': 3, '2026': 3, '2027': 0, '2028': 0, '2029': 0 },
+        'Pringsewu': { '2025': 4, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Pesisir Barat': { '2025': 4, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Way Kanan': { '2025': 2, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang': { '2025': 2, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Mesuji': { '2025': 2, '2026': 1, '2027': 0, '2028': 0, '2029': 0 },
+        'Tulang Bawang Barat': { '2025': 1, '2026': 2, '2027': 0, '2028': 0, '2029': 0 },
+        'Bandar Lampung': { '2025': 2, '2026': 0, '2027': 0, '2028': 0, '2029': 0 },
+        'Metro': { '2025': 1, '2026': 0, '2027': 0, '2028': 0, '2029': 0 }
       }
+    };
+
+    const CHART_UNITS = {
+      'Vokasi': 'Pelatihan'
     };
 
     const YEARS = ['2025', '2026', '2027', '2028', '2029'];
@@ -1527,10 +1549,15 @@
 
     allBranchNodes.forEach((btn) => {
       const subKey = btn.dataset.sub;
-      if (!subKey) return;
+      const chartKey = btn.dataset.chart;
+      if (!subKey && !chartKey) return;
 
       btn.addEventListener('click', () => {
         if (!isExpanded) return;
+        if (chartKey) {
+          openChart(chartKey);
+          return;
+        }
         clearTimers();
         const nextKey = activeSubKey === subKey ? null : subKey;
         activeSubKey = nextKey;
@@ -1585,16 +1612,19 @@
       const y2025 = counts['2025'] || 0;
       const y2026 = counts['2026'] || 0;
 
+      const unitLabel = CHART_UNITS[activeChartLabel] || 'Unit';
+      const unitLower = unitLabel.toLowerCase();
+
       chartTitle.textContent = `${activeChartLabel} — ${regionName}`;
-      chartSub.textContent = `2025: ${y2025} unit · 2026: ${y2026} unit`;
+      chartSub.textContent = `2025: ${y2025} ${unitLower} · 2026: ${y2026} ${unitLower}`;
 
       const allCounts = dataset['Semua Kab/Kota'] || {};
       legend2025.textContent = `2025 (${allCounts['2025'] || 0})`;
       legend2026.textContent = `2026 (${allCounts['2026'] || 0})`;
 
       kpi1Label.textContent = `Total ${activeChartLabel}`;
-      kpi1Value.textContent = `${total} Unit`;
-      kpi2Value.textContent = `${y2026} Unit`;
+      kpi1Value.textContent = `${total} ${unitLabel}`;
+      kpi2Value.textContent = `${y2026} ${unitLabel}`;
       profileRing.textContent = total;
       profileTitle.textContent = regionName === 'Semua Kab/Kota' ? 'Provinsi Lampung' : regionName;
       const recipientCount = Object.keys(SHORT_REGION).filter((r) => ((dataset[r] || {})['2025'] || 0) + ((dataset[r] || {})['2026'] || 0) > 0).length;
@@ -1607,7 +1637,7 @@
       // Grouped Glassmorphism Column Chart across Kab/Kota: 2025 (violet) vs 2026 (cyan)
       const regions = Object.keys(SHORT_REGION);
       const maxRegionVal = Math.max(...regions.map((r) => Math.max((dataset[r] || {})['2025'] || 0, (dataset[r] || {})['2026'] || 0)), 1);
-      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal > 30 ? Math.ceil(maxRegionVal / 5) * 5 : 30;
+      const yMax = maxRegionVal <= 5 ? 5 : maxRegionVal <= 10 ? 10 : maxRegionVal > 30 ? Math.ceil(maxRegionVal / 5) * 5 : 30;
       const W = 760, H = 270;
       const padL = 36, padR = 16, padT = 24, padB = 46;
       const plotW = W - padL - padR;
@@ -1696,6 +1726,7 @@
       if (!dataset) return;
       activeChartLabel = label;
 
+      const unitLower = (CHART_UNITS[label] || 'Unit').toLowerCase();
       regionList.innerHTML = '';
       Object.keys(dataset).forEach((region) => {
         const counts = dataset[region];
@@ -1708,7 +1739,7 @@
           <span class="region-dot"></span>
           <div>
             <div class="region-name">${region}</div>
-            <div class="region-meta">${total} unit (2025: ${counts['2025']} · 2026: ${counts['2026']})</div>
+            <div class="region-meta">${total} ${unitLower} (2025: ${counts['2025']} · 2026: ${counts['2026']})</div>
           </div>
         `;
         btn.addEventListener('click', () => renderDashboard(dataset, region));
