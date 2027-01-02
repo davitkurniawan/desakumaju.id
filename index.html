@@ -955,14 +955,17 @@
       flex: 1;
       width: 100%;
       min-height: 0;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 8px 0;
     }
 
     .full-map-svg {
-      width: min(760px, 92vw);
-      height: min(640px, 72vh);
+      width: min(760px, 94vw);
+      height: auto;
+      max-height: 68vh;
+      aspect-ratio: 800 / 700;
       overflow: visible;
     }
 
@@ -1028,6 +1031,16 @@
       .lampung-bg {
         -webkit-mask-image: none;
         mask-image: none;
+      }
+
+      .map-overlay {
+        height: 100dvh;
+        padding: 16px 16px 42px;
+      }
+
+      .full-map-svg {
+        width: 94vw;
+        max-height: 58dvh;
       }
 
       .lampung-meteor.head,
@@ -2347,7 +2360,7 @@
 
     const KAB_COORDS = {
       'Lampung Barat': [159.7, 406.6],
-      'Pesisir Barat': [155.0, 415.0],
+      'Pesisir Barat': [188.0, 455.0],
       'Tanggamus': [314.7, 534.8],
       'Pringsewu': [423.3, 511.0],
       'Pesawaran': [469.8, 546.7],
@@ -2409,7 +2422,8 @@
         svgHtml += `<g class="map-pin${isSel ? ' is-selected' : ''}" data-kab="${kab}" style="cursor:pointer;${dim}">`;
         svgHtml += `<circle class="map-pin-halo" cx="${x}" cy="${y}" r="${r + 6}" />`;
         svgHtml += `<circle class="map-pin-dot" cx="${x}" cy="${y}" r="${r}" />`;
-        svgHtml += `<text class="map-pin-label" x="${x}" y="${y - r - 6}" text-anchor="middle">${SHORT_REGION[kab]} (${fmtNum(tot)})</text>`;
+        const labelY = kab === 'Pesisir Barat' ? y + r + 14 : y - r - 6;
+        svgHtml += `<text class="map-pin-label" x="${x}" y="${labelY}" text-anchor="middle">${SHORT_REGION[kab]} (${fmtNum(tot)})</text>`;
         svgHtml += `</g>`;
       });
 
