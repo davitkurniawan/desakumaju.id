@@ -53,8 +53,6 @@
       place-items: center;
       pointer-events: none;
       z-index: 0;
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.45) 75%, transparent 96%);
-      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.45) 75%, transparent 96%);
     }
 
     .lampung-bg svg {
@@ -77,8 +75,14 @@
       stroke-linejoin: round;
     }
 
-    .lampung-meteor.head {
-      filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px rgba(34, 211, 238, 0.95));
+    body.anims-paused *,
+    body.anims-paused *::before,
+    body.anims-paused *::after,
+    body.overlay-open .lampung-wave,
+    body.overlay-open .glass-circle,
+    body.overlay-open .glass-circle::before,
+    body.overlay-open .glass-circle::after {
+      animation-play-state: paused !important;
     }
 
     @keyframes mapRipple {
@@ -203,8 +207,8 @@
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.035);
-      backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
       border: 1px solid rgba(186, 230, 253, 0.26);
       box-shadow:
         0 18px 48px rgba(2, 6, 23, 0.28),
@@ -376,8 +380,8 @@
       padding: 12px 22px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow:
         0 10px 30px rgba(2, 6, 23, 0.22),
@@ -2416,11 +2420,13 @@
       renderDrilldown();
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');
+      if (typeof syncAnimationPower === 'function') syncAnimationPower();
     }
 
     chartBackBtn.addEventListener('click', () => {
       stage.classList.remove('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'true');
+      if (typeof syncAnimationPower === 'function') syncAnimationPower();
     });
 
     const KAB_COORDS = {
@@ -2535,6 +2541,7 @@
       renderMapOverlay();
       document.body.classList.add('map-mode');
       mapOverlay.setAttribute('aria-hidden', 'false');
+      if (typeof syncAnimationPower === 'function') syncAnimationPower();
     });
 
     mapBackBtn.addEventListener('click', () => {
@@ -2544,6 +2551,7 @@
       }
       document.body.classList.remove('map-mode');
       mapOverlay.setAttribute('aria-hidden', 'true');
+      if (typeof syncAnimationPower === 'function') syncAnimationPower();
     });
 
     window.addEventListener('resize', () => {
@@ -2551,6 +2559,19 @@
       updatePositions();
     });
     updateStageScale();
+
+    const meteorAnims = [];
+    function syncAnimationPower() {
+      const hidden = document.hidden;
+      const overlayOpen = stage.classList.contains('chart-mode') || document.body.classList.contains('map-mode');
+      document.body.classList.toggle('anims-paused', hidden);
+      document.body.classList.toggle('overlay-open', overlayOpen);
+      meteorAnims.forEach((anim) => {
+        if (hidden || overlayOpen) anim.pause();
+        else anim.play();
+      });
+    }
+    document.addEventListener('visibilitychange', syncAnimationPower);
 
     // Meteor trail & radiating wave effect along Lampung map border
     (function initMapMeteor() {
@@ -2572,7 +2593,7 @@
         { dash: 190, width: 3.4, stroke: '#22d3ee', opacity: 0.16, cls: '' },
         { dash: 120, width: 2.8, stroke: '#67e8f9', opacity: 0.34, cls: '' },
         { dash: 60,  width: 2.4, stroke: '#bae6fd', opacity: 0.62, cls: '' },
-        { dash: 14,  width: 3.2, stroke: '#ffffff', opacity: 0.92, cls: 'head' }
+        { dash: 14,  width: 3.4, stroke: '#ffffff', opacity: 0.95, cls: 'head' }
       ];
       layers.forEach((cfg) => {
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -2585,11 +2606,13 @@
         const startOff = -(maxTail - cfg.dash);
         const endOff = startOff - totalLen;
         lampungSvg.appendChild(p);
-        p.animate(
+        const anim = p.animate(
           [{ strokeDashoffset: startOff }, { strokeDashoffset: endOff }],
-          { duration: 11000, iterations: Infinity, easing: 'linear' }
+          { duration: 13000, iterations: Infinity, easing: 'linear' }
         );
+        meteorAnims.push(anim);
       });
+      syncAnimationPower();
     })();
 
     let mouseIdleTimer = null;
