@@ -46,7 +46,7 @@
     .q-hint { font-size: 0.8rem; color: rgba(186, 230, 253, 0.75); margin-bottom: 12px; line-height: 1.45; }
     .req { color: #f87171; margin-left: 3px; }
     label.sub-lbl { display: block; font-size: 0.78rem; color: rgba(186, 230, 253, 0.85); margin: 10px 0 5px; font-weight: 500; }
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    input[type="text"], input[type="email"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -154,6 +154,12 @@
           errorBox.classList.remove('hidden');
           return;
         }
+        if (data.limit_one && localStorage.getItem(`dm_submitted_${slug}`) === '1') {
+          loadingBox.classList.add('hidden');
+          errorBox.innerHTML = `<h2>${esc(data.title)}</h2><p class="desc" style="margin-top:6px;">Anda sudah pernah mengisi survey ini dari perangkat ini.</p>`;
+          errorBox.classList.remove('hidden');
+          return;
+        }
         if ((data.questions || []).some((q) => q.type === 'wilayah')) {
           try {
             const wr = await fetch('/api/public/wilayah');
@@ -194,6 +200,8 @@
 
         if (q.type === 'short') {
           fieldHtml = `<input type="text" name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="Jawaban Anda" />`;
+        } else if (q.type === 'email') {
+          fieldHtml = `<input type="email" name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="nama@email.com" />`;
         } else if (q.type === 'paragraph') {
           fieldHtml = `<textarea name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="Tulis jawaban lengkap..."></textarea>`;
         } else if (q.type === 'number') {
@@ -402,6 +410,9 @@
         });
         const out = await res.json();
         if (!res.ok) throw new Error(out.error || 'Gagal mengirim jawaban');
+        if (surveyData.limit_one) {
+          try { localStorage.setItem(`dm_submitted_${slug}`, '1'); } catch {}
+        }
         surveyForm.classList.add('hidden');
         doneBox.classList.remove('hidden');
       } catch (err) {

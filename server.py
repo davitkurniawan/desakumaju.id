@@ -103,6 +103,7 @@ def init_db():
                 title TEXT NOT NULL,
                 description TEXT NOT NULL DEFAULT '',
                 is_active INTEGER NOT NULL DEFAULT 1,
+                limit_one INTEGER NOT NULL DEFAULT 1,
                 questions_json TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL
@@ -116,6 +117,10 @@ def init_db():
                 FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE
             );
         """)
+        try:
+            conn.execute("ALTER TABLE surveys ADD COLUMN limit_one INTEGER NOT NULL DEFAULT 1")
+        except sqlite3.OperationalError:
+            pass
         row = conn.execute("SELECT id FROM users LIMIT 1").fetchone()
         if not row:
             admin_user = os.environ.get('ADMIN_USER', 'admin')
@@ -128,7 +133,13 @@ def init_db():
 
 
 def seed_default_survey(conn):
-    if conn.execute("SELECT id FROM surveys WHERE slug = 'kuesioner-desaku-maju'").fetchone():
+    existing = conn.execute("SELECT id, questions_json FROM surveys WHERE slug = 'kuesioner-desaku-maju'").fetchone()
+    if existing:
+        qs = json.loads(existing['questions_json'])
+        if not any(q.get('id') == 'b1_email' for q in qs):
+            idx = next((i + 1 for i, q in enumerate(qs) if q.get('id') == 'b1_hp'), 5)
+            qs.insert(idx, {'id': 'b1_email', 'type': 'email', 'label': '5. Email Mahasiswa / Petugas', 'hint': 'Isikan alamat email aktif (digunakan untuk mencegah pengisian ganda)', 'required': True})
+            conn.execute("UPDATE surveys SET questions_json = ? WHERE id = ?", (json.dumps(qs, ensure_ascii=False), existing['id']))
         return
     programs = [
         '1. PHC',
@@ -150,6 +161,7 @@ def seed_default_survey(conn):
         {'id': 'b1_klp', 'type': 'short', 'label': '2. Nama Kelompok KKN', 'hint': 'Tuliskan kelompok KKN yang melakukan pendataan.', 'required': True},
         {'id': 'b1_mhs', 'type': 'short', 'label': '3. Nama Mahasiswa Petugas Pendataan Lapangan', 'hint': 'Tuliskan 1 nama mahasiswa utama dari kelompok KKN yang melakukan pendataan.', 'required': True},
         {'id': 'b1_hp', 'type': 'short', 'label': '4. Nomor Kontak HP/WA Mahasiswa', 'hint': 'Isikan kontak HP/WA mahasiswa yang dapat dihubungi', 'required': True},
+        {'id': 'b1_email', 'type': 'email', 'label': '5. Email Mahasiswa / Petugas', 'hint': 'Isikan alamat email aktif (digunakan untuk mencegah pengisian ganda)', 'required': True},
         {'id': 'b2_hdr', 'type': 'section', 'label': 'BLOK II. KETERANGAN IDENTITAS DESA/KELURAHAN', 'required': False},
         {'id': 'b2_wilayah', 'type': 'wilayah', 'label': '1–3. Lokasi Desa/Kelurahan (Provinsi → Kabupaten/Kota → Kecamatan → Desa/Kelurahan)', 'hint': 'Pilih berurutan mulai dari Provinsi, Kabupaten/Kota, Kecamatan, hingga Desa/Kelurahan sesuai nomenklatur administrasi.', 'required': True},
         {'id': 'b2_kades', 'type': 'short', 'label': '4. Nama Responden Kepala Desa/Lurah', 'hint': 'Responden merupakan pihak yang memberikan informasi mengenai desa.', 'required': True},
@@ -428,7 +440,7 @@ class AppHandler(BaseHTTPRequestHandler):
         if path.startswith('/api/public/survey/'):
             slug = path.split('/api/public/survey/', 1)[1].strip('/')
             with get_db() as conn:
-                srow = conn.execute("SELECT id, slug, title, description, is_active, questions_json FROM surveys WHERE slug = ?", (slug,)).fetchone()
+                srow = conn.execute("SELECT id, slug, title, description, is_active, limit_one, questions_json FROM surveys WHERE slug = ?", (slug,)).fetchone()
             if not srow:
                 return self._send_json(404, {'error': 'Survey tidak ditemukan'})
             return self._send_json(200, {
@@ -437,6 +449,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 'title': srow['title'],
                 'description': srow['description'],
                 'is_active': bool(srow['is_active']),
+                'limit_one': bool(srow['limit_one']),
                 'questions': json.loads(srow['questions_json'])
             })
 
@@ -549,6 +562,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if not isinstance(questions, list) or not questions:
                 return self._send_json(400, {'error': 'Minimal 1 pertanyaan'})
             is_active = 1 if data.get('is_active', True) else 0
+            limit_one = 1 if data.get('limit_one', True) else 0
             sid = data.get('id') or uuid.uuid4().hex[:10]
             req_slug = str(data.get('slug', '')).strip()
             slug = slugify(req_slug or title)
@@ -560,16 +574,16 @@ class AppHandler(BaseHTTPRequestHandler):
                     if slug_conflict:
                         slug = f"{slug}-{secrets.token_hex(2)}"
                     conn.execute(
-                        "UPDATE surveys SET slug=?, title=?, description=?, is_active=?, questions_json=?, updated_at=? WHERE id=?",
-                        (slug, title, description, is_active, json.dumps(questions, ensure_ascii=False), now, sid)
+                        "UPDATE surveys SET slug=?, title=?, description=?, is_active=?, limit_one=?, questions_json=?, updated_at=? WHERE id=?",
+                        (slug, title, description, is_active, limit_one, json.dumps(questions, ensure_ascii=False), now, sid)
                     )
                 else:
                     slug_conflict = conn.execute("SELECT id FROM surveys WHERE slug = ?", (slug,)).fetchone()
                     if slug_conflict:
                         slug = f"{slug}-{secrets.token_hex(2)}"
                     conn.execute(
-                        "INSERT INTO surveys (id, slug, title, description, is_active, questions_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                        (sid, slug, title, description, is_active, json.dumps(questions, ensure_ascii=False), now, now)
+                        "INSERT INTO surveys (id, slug, title, description, is_active, limit_one, questions_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (sid, slug, title, description, is_active, limit_one, json.dumps(questions, ensure_ascii=False), now, now)
                     )
             return self._send_json(200, {'ok': True, 'id': sid, 'slug': slug})
 
@@ -585,7 +599,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {'error': 'Invalid JSON'})
             answers = data.get('answers', {})
             with get_db() as conn:
-                srow = conn.execute("SELECT id, is_active, questions_json FROM surveys WHERE slug = ?", (slug,)).fetchone()
+                srow = conn.execute("SELECT id, is_active, limit_one, questions_json FROM surveys WHERE slug = ?", (slug,)).fetchone()
                 if not srow:
                     return self._send_json(404, {'error': 'Survey tidak ditemukan'})
                 if not srow['is_active']:
@@ -601,6 +615,25 @@ class AppHandler(BaseHTTPRequestHandler):
                         if q.get('type') == 'wilayah' and isinstance(val, dict):
                             if not all(val.get(k) for k in ('provinsi', 'kabupaten', 'kecamatan', 'desa')):
                                 return self._send_json(400, {'error': 'Lokasi Provinsi, Kabupaten/Kota, Kecamatan, dan Desa/Kelurahan wajib dipilih lengkap'})
+
+                if srow['limit_one']:
+                    def norm_phone(s):
+                        d = re.sub(r'\D+', '', str(s or ''))
+                        if d.startswith('62'):
+                            d = '0' + d[2:]
+                        return d
+                    email_ids = [q['id'] for q in questions if q.get('type') == 'email' or 'email' in q.get('id', '').lower() or 'email' in q.get('label', '').lower()]
+                    phone_ids = [q['id'] for q in questions if q.get('id') == 'b1_hp' or 'hp/wa' in q.get('label', '').lower() or 'nomor wa' in q.get('label', '').lower()]
+                    new_emails = {str(answers.get(eid, '')).strip().lower() for eid in email_ids if str(answers.get(eid, '')).strip()}
+                    new_phones = {norm_phone(answers.get(pid, '')) for pid in phone_ids if len(norm_phone(answers.get(pid, ''))) >= 8}
+                    if new_emails or new_phones:
+                        prev_rows = conn.execute("SELECT answers_json FROM responses WHERE survey_id = ?", (srow['id'],)).fetchall()
+                        for pr in prev_rows:
+                            pa = json.loads(pr['answers_json'])
+                            prev_emails = {str(pa.get(eid, '')).strip().lower() for eid in email_ids if str(pa.get(eid, '')).strip()}
+                            prev_phones = {norm_phone(pa.get(pid, '')) for pid in phone_ids if len(norm_phone(pa.get(pid, ''))) >= 8}
+                            if (new_emails & prev_emails) or (new_phones & prev_phones):
+                                return self._send_json(409, {'error': 'Email atau Nomor HP/WA ini sudah pernah mengisi survey ini.'})
                 rid = uuid.uuid4().hex[:12]
                 conn.execute(
                     "INSERT INTO responses (id, survey_id, answers_json, submitted_at) VALUES (?, ?, ?, ?)",

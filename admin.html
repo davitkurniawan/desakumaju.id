@@ -365,8 +365,9 @@
           </div>
           <label>Deskripsi Survey</label>
           <textarea id="surveyDescInput" placeholder="Petunjuk singkat untuk pengisi survey..."></textarea>
-          <label>Slug URL Publik (opsional, otomatis dari judul)</label>
-          <input type="text" id="surveySlugInput" placeholder="pendataan-alsintan-2027" />
+        <label>Slug URL Publik (opsional, otomatis dari judul)</label>
+        <input type="text" id="surveySlugInput" placeholder="pendataan-alsintan-2027" />
+        <label class="check-inline" style="margin-top:12px;"><input type="checkbox" id="surveyLimitOneInput" checked /> Batasi 1x pengisian per perangkat / Email / No. HP/WA</label>
 
           <div class="row-between" style="margin-top:20px;">
             <h3>Daftar Pertanyaan</h3>
@@ -488,6 +489,7 @@
 
     const Q_TYPES = [
       ['short', 'Jawaban Singkat'],
+      ['email', 'Email'],
       ['paragraph', 'Paragraf'],
       ['radio', 'Pilihan Ganda'],
       ['checkbox', 'Kotak Centang (Banyak Pilihan)'],
@@ -640,6 +642,7 @@
       document.getElementById('surveyDescInput').value = survey ? survey.description : '';
       document.getElementById('surveySlugInput').value = survey ? survey.slug : '';
       document.getElementById('surveyActiveInput').value = survey ? (survey.is_active ? '1' : '0') : '1';
+      document.getElementById('surveyLimitOneInput').checked = survey ? Boolean(survey.limit_one !== 0) : true;
       currentQuestions = survey
         ? JSON.parse(JSON.stringify(survey.questions))
         : [{ id: 'q1', type: 'short', label: 'Nama Lengkap / Desa', required: true, options: [] }];
@@ -799,6 +802,7 @@
         description: document.getElementById('surveyDescInput').value.trim(),
         slug: document.getElementById('surveySlugInput').value.trim(),
         is_active: document.getElementById('surveyActiveInput').value === '1',
+        limit_one: document.getElementById('surveyLimitOneInput').checked,
         questions: currentQuestions.map((q, i) => ({
           id: q.id || `q${i + 1}`,
           type: q.type,
