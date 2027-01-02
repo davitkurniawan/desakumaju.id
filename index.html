@@ -778,13 +778,31 @@
     }
 
     .dash-profile {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font-family: inherit;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding-bottom: 16px;
+      padding: 6px 8px 16px;
+      border-radius: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       margin-bottom: 14px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .dash-profile:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .dash-profile:hover .profile-ring {
+      transform: scale(1.06);
+      box-shadow: 0 0 24px rgba(103, 232, 249, 0.65), inset 0 0 14px rgba(167, 139, 250, 0.35);
+      border-color: #67e8f9;
     }
 
     .profile-ring {
@@ -799,6 +817,7 @@
       font-weight: 600;
       color: rgba(255, 255, 255, 0.95);
       margin-bottom: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
     .profile-title {
@@ -883,6 +902,118 @@
     .region-meta {
       font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.56);
+    }
+
+    /* Full-Screen Lampung Map View (from Profile Ring Click) */
+    body.map-mode .stage,
+    body.map-mode .lampung-bg {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .map-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 36px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    body.map-mode .map-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .map-top-bar {
+      width: min(1040px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .map-title {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .map-sub {
+      font-size: 0.82rem;
+      color: rgba(186, 230, 253, 0.8);
+      margin-top: 2px;
+    }
+
+    .map-canvas-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 8px 0;
+    }
+
+    .full-map-svg {
+      width: min(760px, 92vw);
+      height: min(640px, 72vh);
+      overflow: visible;
+    }
+
+    .full-map-base {
+      fill: rgba(56, 189, 248, 0.085);
+      stroke: rgba(186, 230, 253, 0.52);
+      stroke-width: 2.2;
+      stroke-linejoin: round;
+    }
+
+    .map-pin-halo {
+      fill: rgba(34, 211, 238, 0.22);
+      stroke: rgba(103, 232, 249, 0.55);
+      stroke-width: 1;
+    }
+
+    .map-pin-dot {
+      fill: #67e8f9;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+    }
+
+    .map-pin.is-selected .map-pin-dot {
+      fill: #c4b5fd;
+    }
+
+    .map-pin.is-selected .map-pin-halo {
+      fill: rgba(167, 139, 250, 0.34);
+      stroke: #e9d5ff;
+    }
+
+    .map-pin-label {
+      font-size: 11px;
+      font-weight: 500;
+      fill: rgba(255, 255, 255, 0.9);
+      paint-order: stroke;
+      stroke: rgba(8, 22, 48, 0.85);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .map-info-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(186, 230, 253, 0.26);
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.92);
+      text-align: center;
+      max-width: 92vw;
     }
 
     /* Proportional Laptop-Identical Scaling on Mobile/Tablet */
@@ -1149,16 +1280,30 @@
           </div>
           <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
         </div>
-        <div class="dash-profile">
+        <button class="dash-profile" id="dashProfileBtn" type="button" title="Klik untuk melihat peta titik lokasi">
           <div class="profile-ring" id="profileRing">134</div>
           <div class="profile-title" id="profileTitle">Provinsi Lampung</div>
           <div class="profile-sub" id="profileSub">14 Kab/Kota Penerima</div>
-        </div>
+        </button>
         <div class="activity-heading" id="activityHeading">Sebaran Kab/Kota</div>
         <div class="region-list" id="regionList"></div>
       </aside>
     </section>
   </main>
+
+  <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+    <div class="map-top-bar">
+      <div>
+        <h2 class="map-title" id="mapTitle">Peta Sebaran</h2>
+        <div class="map-sub" id="mapSub">Provinsi Lampung</div>
+      </div>
+      <button class="chart-back" id="mapBackBtn" type="button">← Kembali</button>
+    </div>
+    <div class="map-canvas-wrap">
+      <svg class="full-map-svg" id="fullMapSvg" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="map-info-pill" id="mapInfoPill">Klik titik lokasi Kab/Kota pada peta untuk melihat rincian capaian</div>
+  </div>
 
   <footer class="site-footer">© 2027 desakumaju.id &nbsp;|&nbsp; Pusdatin Bangda &nbsp;|&nbsp; apidesa &nbsp;|&nbsp; hagakawa &nbsp;|&nbsp; kitasedesa</footer>
 
@@ -2198,6 +2343,106 @@
     chartBackBtn.addEventListener('click', () => {
       stage.classList.remove('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'true');
+    });
+
+    const KAB_COORDS = {
+      'Lampung Barat': [159.7, 406.6],
+      'Pesisir Barat': [155.0, 415.0],
+      'Tanggamus': [314.7, 534.8],
+      'Pringsewu': [423.3, 511.0],
+      'Pesawaran': [469.8, 546.7],
+      'Bandar Lampung': [513.2, 531.8],
+      'Lampung Selatan': [612.0, 555.0],
+      'Metro': [528.7, 436.4],
+      'Lampung Tengah': [497.7, 364.9],
+      'Lampung Timur': [643.4, 433.5],
+      'Lampung Utara': [395.3, 347.0],
+      'Way Kanan': [286.8, 239.7],
+      'Tulang Bawang Barat': [463.6, 245.7],
+      'Tulang Bawang': [572.1, 218.8],
+      'Mesuji': [556.6, 99.6]
+    };
+
+    const dashProfileBtn = document.getElementById('dashProfileBtn');
+    const mapOverlay = document.getElementById('mapOverlay');
+    const mapTitle = document.getElementById('mapTitle');
+    const mapSub = document.getElementById('mapSub');
+    const fullMapSvg = document.getElementById('fullMapSvg');
+    const mapInfoPill = document.getElementById('mapInfoPill');
+    const mapBackBtn = document.getElementById('mapBackBtn');
+
+    function renderMapOverlay(selectedKab = undefined) {
+      const dataset = CHARTS[activeChartLabel];
+      if (!dataset) return;
+      const progTree = (typeof DESA_DATA !== 'undefined' && DESA_DATA[activeChartLabel]) || {};
+      const unitLabel = CHART_UNITS[activeChartLabel] || 'Unit';
+      const unitLower = unitLabel.toLowerCase();
+      const outlineD = document.getElementById('lampungOutline').getAttribute('d');
+
+      const focusKab = selectedKab === undefined ? activeKab : (selectedKab || null);
+      const scopeCounts = focusKab ? (dataset[focusKab] || {}) : (dataset['Semua Kab/Kota'] || {});
+      const s25 = scopeCounts['2025'] || 0;
+      const s26 = scopeCounts['2026'] || 0;
+      mapTitle.textContent = `${activeChartLabel} — Peta Lokasi ${focusKab || 'Provinsi Lampung'}`;
+      mapSub.textContent = `Total: ${fmtNum(s25 + s26)} ${unitLower} (2025: ${fmtNum(s25)} · 2026: ${fmtNum(s26)})`;
+
+      const kabs = Object.keys(KAB_COORDS);
+      const totals = kabs.map((k) => {
+        const c = dataset[k] || {};
+        return (c['2025'] || 0) + (c['2026'] || 0);
+      });
+      const maxTot = Math.max(...totals, 1);
+
+      let svgHtml = `<path class="full-map-base" d="${outlineD}" />`;
+      kabs.forEach((kab) => {
+        const c = dataset[kab] || {};
+        const v25 = c['2025'] || 0;
+        const v26 = c['2026'] || 0;
+        const tot = v25 + v26;
+        if (tot <= 0) return;
+
+        const [x, y] = KAB_COORDS[kab];
+        const r = 5 + (tot / maxTot) * 7;
+        const isSel = focusKab === kab;
+        const dim = focusKab && !isSel ? 'opacity:0.38;' : '';
+
+        svgHtml += `<g class="map-pin${isSel ? ' is-selected' : ''}" data-kab="${kab}" style="cursor:pointer;${dim}">`;
+        svgHtml += `<circle class="map-pin-halo" cx="${x}" cy="${y}" r="${r + 6}" />`;
+        svgHtml += `<circle class="map-pin-dot" cx="${x}" cy="${y}" r="${r}" />`;
+        svgHtml += `<text class="map-pin-label" x="${x}" y="${y - r - 6}" text-anchor="middle">${SHORT_REGION[kab]} (${fmtNum(tot)})</text>`;
+        svgHtml += `</g>`;
+      });
+
+      fullMapSvg.innerHTML = svgHtml;
+
+      if (focusKab) {
+        const kabObj = progTree[focusKab] || {};
+        const kecCount = Object.keys(kabObj).length;
+        const desaCount = Object.values(kabObj).reduce((s, d) => s + Object.keys(d).length, 0);
+        mapInfoPill.textContent = `${focusKab}: ${fmtNum(s25 + s26)} ${unitLower} (2025: ${fmtNum(s25)} · 2026: ${fmtNum(s26)}) · ${kecCount} Kec · ${desaCount} Desa`;
+      } else {
+        const activeCount = totals.filter((t) => t > 0).length;
+        mapInfoPill.textContent = `${activeCount} Kab/Kota penerima · Klik titik lokasi pada peta untuk melihat rincian`;
+      }
+
+      fullMapSvg.querySelectorAll('.map-pin').forEach((pin) => {
+        pin.addEventListener('click', () => {
+          const clickedKab = pin.dataset.kab;
+          renderMapOverlay(focusKab === clickedKab ? '' : clickedKab);
+        });
+      });
+    }
+
+    dashProfileBtn.addEventListener('click', () => {
+      if (!activeChartLabel) return;
+      renderMapOverlay();
+      document.body.classList.add('map-mode');
+      mapOverlay.setAttribute('aria-hidden', 'false');
+    });
+
+    mapBackBtn.addEventListener('click', () => {
+      document.body.classList.remove('map-mode');
+      mapOverlay.setAttribute('aria-hidden', 'true');
     });
 
     window.addEventListener('resize', () => {
