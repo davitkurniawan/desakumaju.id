@@ -195,7 +195,16 @@
     .q-item {
       padding: 14px; border-radius: 12px; margin-bottom: 12px;
       background: rgba(6, 20, 44, 0.45); border: 1px solid rgba(186, 230, 253, 0.18);
+      transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
     }
+    .q-item.dragging { opacity: 0.45; }
+    .q-item.drag-over { border-color: #67e8f9; box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.35); }
+    .drag-handle {
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: grab; user-select: none; color: #67e8f9; font-weight: 700; font-size: 0.85rem;
+      padding: 2px 6px; border-radius: 6px; background: rgba(34, 211, 238, 0.1);
+    }
+    .drag-handle:active { cursor: grabbing; }
     .q-grid { display: grid; grid-template-columns: 1fr 190px; gap: 10px; align-items: end; }
     .opts-box { margin-top: 10px; padding-left: 10px; border-left: 2px solid rgba(103, 232, 249, 0.35); }
     .opt-row { display: flex; gap: 6px; margin-bottom: 6px; }
@@ -485,8 +494,13 @@
       ['dropdown', 'Dropdown'],
       ['scale', 'Skala Linear (1–5)'],
       ['number', 'Angka'],
-      ['date', 'Tanggal']
+      ['date', 'Tanggal'],
+      ['section', 'Judul Blok / Bagian'],
+      ['wilayah', 'Wilayah (Prov → Kab → Kec → Desa)'],
+      ['program_block', 'Blok Program Desaku Maju']
     ];
+
+    let dragFromIdx = null;
 
     let currentQuestions = [];
 
@@ -638,11 +652,17 @@
       currentQuestions.forEach((q, idx) => {
         const div = document.createElement('div');
         div.className = 'q-item';
-        const hasOpts = ['radio', 'checkbox', 'dropdown'].includes(q.type);
+        div.draggable = true;
+        const hasOpts = ['radio', 'checkbox', 'dropdown', 'program_block'].includes(q.type);
+        const isSection = q.type === 'section';
         div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <span class="drag-handle" title="Seret untuk memindahkan posisi">⋮⋮ ${isSection ? 'Blok' : 'Pertanyaan ' + (idx + 1)}</span>
+            <button type="button" class="btn btn-sm insert-above">+ Sisipkan di Atas</button>
+          </div>
           <div class="q-grid">
             <div>
-              <label style="margin-top:0;">Pertanyaan ${idx + 1}</label>
+              <label style="margin-top:0;">${isSection ? 'Judul Blok / Bagian' : 'Pertanyaan'}</label>
               <input type="text" class="q-label" value="${esc(q.label)}" placeholder="Tulis pertanyaan..." />
             </div>
             <div>
@@ -652,6 +672,10 @@
               </select>
             </div>
           </div>
+          ${!isSection ? `
+            <label style="margin-top:8px;">Keterangan / Petunjuk Pengisian (opsional)</label>
+            <input type="text" class="q-hint" value="${esc(q.hint || '')}" placeholder="Contoh: Tuliskan secara lengkap..." />
+          ` : ''}
           ${hasOpts ? `
             <div class="opts-box">
               <label style="margin-top:6px;">Opsi Jawaban</label>
@@ -660,7 +684,7 @@
             </div>
           ` : ''}
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
-            <label class="check-inline"><input type="checkbox" class="q-req" ${q.required ? 'checked' : ''} /> Wajib diisi</label>
+            ${!isSection ? `<label class="check-inline"><input type="checkbox" class="q-req" ${q.required ? 'checked' : ''} /> Wajib diisi</label>` : '<span></span>'}
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-sm move-up" ${idx === 0 ? 'disabled' : ''}>↑</button>
               <button type="button" class="btn btn-sm move-dn" ${idx === currentQuestions.length - 1 ? 'disabled' : ''}>↓</button>
@@ -668,8 +692,46 @@
             </div>
           </div>
         `;
+        div.addEventListener('dragstart', (e) => {
+          dragFromIdx = idx;
+          div.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        div.addEventListener('dragend', () => {
+          dragFromIdx = null;
+          div.classList.remove('dragging');
+          container.querySelectorAll('.q-item').forEach((el) => el.classList.remove('drag-over'));
+        });
+        div.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (dragFromIdx !== null && dragFromIdx !== idx) div.classList.add('drag-over');
+        });
+        div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
+        div.addEventListener('drop', (e) => {
+          e.preventDefault();
+          div.classList.remove('drag-over');
+          if (dragFromIdx === null || dragFromIdx === idx) return;
+          const [moved] = currentQuestions.splice(dragFromIdx, 1);
+          currentQuestions.splice(idx, 0, moved);
+          dragFromIdx = null;
+          renderQuestions();
+        });
+        div.querySelector('.insert-above').addEventListener('click', () => {
+          currentQuestions.splice(idx, 0, {
+            id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            type: 'short',
+            label: '',
+            hint: '',
+            required: false,
+            options: []
+          });
+          renderQuestions();
+        });
         div.querySelector('.q-label').addEventListener('input', (e) => { q.label = e.target.value; });
-        div.querySelector('.q-req').addEventListener('change', (e) => { q.required = e.target.checked; });
+        const hintEl = div.querySelector('.q-hint');
+        if (hintEl) hintEl.addEventListener('input', (e) => { q.hint = e.target.value; });
+        const reqEl = div.querySelector('.q-req');
+        if (reqEl) reqEl.addEventListener('change', (e) => { q.required = e.target.checked; });
         div.querySelector('.q-type').addEventListener('change', (e) => {
           q.type = e.target.value;
           if (['radio', 'checkbox', 'dropdown'].includes(q.type) && (!q.options || !q.options.length)) {
