@@ -308,7 +308,12 @@
               <select class="p-name" required>
                 <option value="">-- Pilih Jenis Program --</option>
                 ${opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+                <option value="__lainnya__">Lainnya (Program Internal Kampus / Lainnya)</option>
               </select>
+              <div class="p-other-wrap hidden">
+                <label class="sub-lbl">Sebutkan Nama Program *</label>
+                <input type="text" class="p-other-name" placeholder="Contoh: Program Digitalisasi UMKM KKN Unila" />
+              </div>
               <label class="sub-lbl">1. Apakah masyarakat desa/kelurahan sudah menerima bantuan/program tersebut saat ini? *</label>
               <select class="p-status" required>
                 <option value="">-- Pilih Status --</option>
@@ -324,6 +329,15 @@
                 <textarea class="p-kendala" placeholder="Contoh: pelatihan operator, biaya operasional, perawatan alat, akses pasar..."></textarea>
               </div>
             `;
+            const nameSel = pc.querySelector('.p-name');
+            const otherWrap = pc.querySelector('.p-other-wrap');
+            const otherInput = pc.querySelector('.p-other-name');
+            nameSel.addEventListener('change', () => {
+              const isOther = nameSel.value === '__lainnya__';
+              otherWrap.classList.toggle('hidden', !isOther);
+              otherInput.required = isOther;
+              if (!isOther) otherInput.value = '';
+            });
             const statusSel = pc.querySelector('.p-status');
             const details = pc.querySelector('.p-details');
             statusSel.addEventListener('change', () => {
@@ -363,13 +377,17 @@
           };
         } else if (q.type === 'program_block') {
           const list = surveyForm.querySelector(`[data-prog="${CSS.escape(q.id)}"]`);
-          answers[q.id] = Array.from(list.querySelectorAll('.prog-card')).map((pc) => ({
-            program: pc.querySelector('.p-name').value,
-            status: pc.querySelector('.p-status').value,
-            kondisi: pc.querySelector('.p-kondisi').value.trim(),
-            manfaat: pc.querySelector('.p-manfaat').value.trim(),
-            kendala: pc.querySelector('.p-kendala').value.trim()
-          }));
+          answers[q.id] = Array.from(list.querySelectorAll('.prog-card')).map((pc) => {
+            const selVal = pc.querySelector('.p-name').value;
+            const otherVal = pc.querySelector('.p-other-name').value.trim();
+            return {
+              program: selVal === '__lainnya__' ? (otherVal ? `Lainnya: ${otherVal}` : 'Lainnya') : selVal,
+              status: pc.querySelector('.p-status').value,
+              kondisi: pc.querySelector('.p-kondisi').value.trim(),
+              manfaat: pc.querySelector('.p-manfaat').value.trim(),
+              kendala: pc.querySelector('.p-kendala').value.trim()
+            };
+          });
         } else {
           const el = surveyForm.querySelector(`[name="${CSS.escape(q.id)}"]`);
           answers[q.id] = el ? el.value : '';
