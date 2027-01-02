@@ -13,6 +13,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import urllib.parse
 import uuid
@@ -44,6 +45,10 @@ else:
 
 ALLOWED_EXTS = {'.pdf', '.xls', '.xlsx'}
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+LOGIN_LOCK = threading.Lock()
+LOGIN_FAILS: dict[str, list[float]] = {}
+MAX_LOGIN_ATTEMPTS = 5
+LOGIN_WINDOW_SECS = 300
 
 
 def get_db():
@@ -376,6 +381,15 @@ class AppHandler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == '/api/login':
+            client_ip = (self.headers.get('X-Real-IP') or self.client_address[0] or 'unknown').strip()
+            now = time.time()
+            with LOGIN_LOCK:
+                recent = [t for t in LOGIN_FAILS.get(client_ip, []) if now - t < LOGIN_WINDOW_SECS]
+                LOGIN_FAILS[client_ip] = recent
+                if len(recent) >= MAX_LOGIN_ATTEMPTS:
+                    wait_mins = max(1, int((LOGIN_WINDOW_SECS - (now - recent[0]) + 59) // 60))
+                    return self._send_json(429, {'error': f'Terlalu banyak percobaan login gagal. Coba lagi dalam {wait_mins} menit.'})
+
             raw = self._read_body(16384)
             if raw is None:
                 return
@@ -388,7 +402,11 @@ class AppHandler(BaseHTTPRequestHandler):
             with get_db() as conn:
                 user = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
             if not user or not verify_password(password, user['password_hash']):
+                with LOGIN_LOCK:
+                    LOGIN_FAILS.setdefault(client_ip, []).append(time.time())
                 return self._send_json(401, {'error': 'Username atau password salah'})
+            with LOGIN_LOCK:
+                LOGIN_FAILS.pop(client_ip, None)
             token = sign_token(username)
             is_https = self.headers.get('X-Forwarded-Proto') == 'https'
             cookie_val = f"dm_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400"
