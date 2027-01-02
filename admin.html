@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Pengelola — desakumaju.id</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: rgba(255, 255, 255, 0.94);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.25), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.24), transparent 50%),
+        linear-gradient(145deg, #061830 0%, #0d2b52 50%, #111c44 100%);
+      padding: 24px 16px 48px;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 18px 48px rgba(2, 6, 23, 0.35);
+    }
+    .hidden { display: none !important; }
+    .login-wrap {
+      max-width: 400px;
+      margin: 10vh auto 0;
+      padding: 28px 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 700; }
+    .brand-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2.5px solid #67e8f9;
+      box-shadow: 0 0 12px rgba(103, 232, 249, 0.8);
+    }
+    .muted { color: rgba(255, 255, 255, 0.65); font-size: 0.84rem; }
+    label { display: block; font-size: 0.8rem; color: rgba(186, 230, 253, 0.9); margin: 14px 0 6px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+      background: rgba(6, 20, 44, 0.55);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #67e8f9; }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; border: 1px solid rgba(103, 232, 249, 0.45);
+      background: rgba(34, 211, 238, 0.16); color: #e0f2fe;
+      font-family: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn:hover { background: rgba(34, 211, 238, 0.28); }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #6366f1); border-color: transparent; color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .err { color: #fca5a5; font-size: 0.82rem; margin-top: 10px; }
+    .ok-msg { color: #86efac; font-size: 0.82rem; margin-top: 10px; }
+
+    .app { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; padding: 14px 20px; margin-bottom: 18px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+      background: transparent; color: rgba(255,255,255,0.75); cursor: pointer; font-weight: 600; font-size: 0.83rem;
+    }
+    .tab-btn.active { background: rgba(34, 211, 238, 0.18); border-color: #67e8f9; color: #fff; }
+
+    .panel { padding: 20px; margin-bottom: 18px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .item-card {
+      padding: 16px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
+      background: rgba(34, 211, 238, 0.18); color: #67e8f9; border: 1px solid rgba(103, 232, 249, 0.35);
+    }
+    .badge.closed { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+
+    .q-item {
+      padding: 14px; border-radius: 12px; margin-bottom: 12px;
+      background: rgba(6, 20, 44, 0.45); border: 1px solid rgba(186, 230, 253, 0.18);
+    }
+    .q-grid { display: grid; grid-template-columns: 1fr 190px; gap: 10px; align-items: end; }
+    @media (max-width: 640px) { .q-grid { grid-template-columns: 1fr; } }
+    .opts-box { margin-top: 10px; padding-left: 10px; border-left: 2px solid rgba(103, 232, 249, 0.35); }
+    .opt-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; margin: 0; }
+    .check-inline input { width: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
+    th { color: #bae6fd; font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <section id="loginView" class="glass login-wrap hidden">
+    <div class="brand"><span class="brand-dot"></span><span>desakumaju.id</span></div>
+    <p class="muted" style="margin-top:6px;">Masuk ke Panel Pengelola Dokumen & Survey</p>
+    <form id="loginForm">
+      <label for="loginUser">Username</label>
+      <input id="loginUser" type="text" autocomplete="username" required />
+      <label for="loginPass">Password</label>
+      <input id="loginPass" type="password" autocomplete="current-password" required />
+      <div id="loginErr" class="err hidden"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:18px;">Masuk</button>
+    </form>
+  </section>
+
+  <!-- Main Admin App -->
+  <div id="adminApp" class="app hidden">
+    <header class="glass topbar">
+      <div class="brand"><span class="brand-dot"></span><span>Panel Pengelola — desakumaju.id</span></div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="surveys">Survey Builder</button>
+        <button class="tab-btn" data-tab="files">Dokumen (XLS / PDF)</button>
+        <button class="tab-btn" data-tab="security">Password</button>
+        <button class="btn btn-sm btn-danger" id="logoutBtn" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Tab: Surveys -->
+    <section id="tab-surveys">
+      <div id="surveyListPanel" class="glass panel">
+        <div class="row-between">
+          <div>
+            <h2>Daftar Survey</h2>
+            <p class="muted">Buat pertanyaan dinamis seperti Google Forms dan bagikan link ke responden</p>
+          </div>
+          <button class="btn btn-primary" id="newSurveyBtn" type="button">+ Buat Survey Baru</button>
+        </div>
+        <div id="surveyCards" class="grid-cards"></div>
+      </div>
+
+      <!-- Survey Builder Editor -->
+      <div id="surveyEditorPanel" class="glass panel hidden">
+        <div class="row-between">
+          <h2 id="editorHeading">Buat Survey Baru</h2>
+          <button class="btn btn-sm" id="cancelEditSurveyBtn" type="button">← Kembali ke Daftar</button>
+        </div>
+        <input type="hidden" id="editSurveyId" />
+        <div class="q-grid">
+          <div>
+            <label>Judul Survey *</label>
+            <input type="text" id="surveyTitleInput" placeholder="Contoh: Pendataan Kebutuhan Alsintan Desa 2027" />
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="surveyActiveInput">
+              <option value="1">Aktif (Menerima Jawaban)</option>
+              <option value="0">Ditutup</option>
+            </select>
+          </div>
+        </div>
+        <label>Deskripsi Survey</label>
+        <textarea id="surveyDescInput" placeholder="Petunjuk singkat untuk pengisi survey..."></textarea>
+        <label>Slug URL Publik (opsional, otomatis dari judul)</label>
+        <input type="text" id="surveySlugInput" placeholder="pendataan-alsintan-2027" />
+
+        <div class="row-between" style="margin-top:20px;">
+          <h3>Daftar Pertanyaan</h3>
+          <button class="btn btn-sm" id="addQuestionBtn" type="button">+ Tambah Pertanyaan</button>
+        </div>
+        <div id="questionsContainer"></div>
+
+        <div id="surveySaveMsg" class="err hidden"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn-primary" id="saveSurveyBtn" type="button">Simpan Survey</button>
+        </div>
+      </div>
+
+      <!-- Survey Responses View -->
+      <div id="surveyRespPanel" class="glass panel hidden">
+        <div class="row-between">
+          <div>
+            <h2 id="respTitle">Hasil Survey</h2>
+            <p class="muted" id="respCountSub">0 responden</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm btn-primary" id="exportCsvLink" href="#">Download Excel / CSV</a>
+            <button class="btn btn-sm" id="backFromRespBtn" type="button">← Kembali</button>
+          </div>
+        </div>
+        <div id="respTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Tab: Files -->
+    <section id="tab-files" class="hidden">
+      <div class="glass panel">
+        <h2>Upload File Excel (.xls / .xlsx) &amp; PDF</h2>
+        <p class="muted" style="margin-bottom:12px;">Maksimal 20 MB per file. File publik mendapat tautan unduh langsung.</p>
+        <form id="uploadForm">
+          <div class="q-grid">
+            <div>
+              <label>Pilih File (.pdf, .xls, .xlsx)</label>
+              <input type="file" id="fileInput" accept=".pdf,.xls,.xlsx" required />
+            </div>
+            <div>
+              <label>Kategori</label>
+              <select id="fileCategory">
+                <option value="Data Desa">Data Desa</option>
+                <option value="Laporan">Laporan</option>
+                <option value="Regulasi">Regulasi / SK</option>
+                <option value="Umum">Umum</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <label class="check-inline"><input type="checkbox" id="filePublic" checked /> Bisa diakses publik lewat tautan</label>
+            <button class="btn btn-primary" type="submit">Upload File</button>
+          </div>
+          <div id="uploadMsg" class="err hidden"></div>
+        </form>
+      </div>
+
+      <div class="glass panel">
+        <h3 style="margin-bottom:12px;">Daftar Dokumen Terunggah</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nama File</th><th>Tipe</th><th>Kategori</th><th>Ukuran</th><th>Tautan</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="filesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Password -->
+    <section id="tab-security" class="hidden">
+      <div class="glass panel" style="max-width:480px;">
+        <h2>Ubah Password Admin</h2>
+        <form id="pwForm">
+          <label>Password Lama</label>
+          <input type="password" id="oldPw" required />
+          <label>Password Baru (min. 8 karakter)</label>
+          <input type="password" id="newPw" minlength="8" required />
+          <div id="pwMsg" class="err hidden"></div>
+          <button class="btn btn-primary" type="submit" style="margin-top:14px;">Simpan Password</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const loginView = document.getElementById('loginView');
+    const adminApp = document.getElementById('adminApp');
+    const loginForm = document.getElementById('loginForm');
+    const loginErr = document.getElementById('loginErr');
+
+    const Q_TYPES = [
+      ['short', 'Jawaban Singkat'],
+      ['paragraph', 'Paragraf'],
+      ['radio', 'Pilihan Ganda'],
+      ['checkbox', 'Kotak Centang (Banyak Pilihan)'],
+      ['dropdown', 'Dropdown'],
+      ['scale', 'Skala Linear (1–5)'],
+      ['number', 'Angka'],
+      ['date', 'Tanggal']
+    ];
+
+    let currentQuestions = [];
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function checkAuth() {
+      try {
+        await api('/api/me');
+        loginView.classList.add('hidden');
+        adminApp.classList.remove('hidden');
+        loadSurveys();
+        loadFiles();
+      } catch {
+        adminApp.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErr.classList.add('hidden');
+      try {
+        await api('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUser').value.trim(),
+            password: document.getElementById('loginPass').value
+          })
+        });
+        checkAuth();
+      } catch (err) {
+        loginErr.textContent = err.message;
+        loginErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await api('/api/logout', { method: 'POST' });
+      checkAuth();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['surveys', 'files', 'security'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      });
+    });
+
+    // --- Surveys ---
+    async function loadSurveys() {
+      const data = await api('/api/surveys');
+      const wrap = document.getElementById('surveyCards');
+      wrap.innerHTML = '';
+      if (!data.surveys.length) {
+        wrap.innerHTML = '<p class="muted">Belum ada survey. Klik "+ Buat Survey Baru" untuk memulai.</p>';
+        return;
+      }
+      data.surveys.forEach((s) => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        const url = `${location.origin}/s/${s.slug}`;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge ${s.is_active ? '' : 'closed'}">${s.is_active ? 'Aktif' : 'Ditutup'}</span>
+            <span class="muted">${s.response_count} responden · ${s.questions.length} pertanyaan</span>
+          </div>
+          <div style="font-weight:600;font-size:1rem;">${esc(s.title)}</div>
+          <div class="muted">${esc(s.description || 'Tanpa deskripsi')}</div>
+          <div class="actions">
+            <button class="btn btn-sm" data-act="copy">Salin Link</button>
+            <a class="btn btn-sm" href="/s/${esc(s.slug)}" target="_blank">Buka</a>
+            <button class="btn btn-sm" data-act="resp">Hasil</button>
+            <button class="btn btn-sm" data-act="edit">Edit</button>
+            <button class="btn btn-sm btn-danger" data-act="del">Hapus</button>
+          </div>
+        `;
+        card.querySelector('[data-act="copy"]').addEventListener('click', (e) => {
+          navigator.clipboard?.writeText(url);
+          e.target.textContent = 'Tersalin!';
+          setTimeout(() => (e.target.textContent = 'Salin Link'), 1500);
+        });
+        card.querySelector('[data-act="edit"]').addEventListener('click', () => openSurveyEditor(s));
+        card.querySelector('[data-act="resp"]').addEventListener('click', () => openSurveyResponses(s.id));
+        card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          if (!confirm(`Hapus survey "${s.title}" beserta seluruh jawabannya?`)) return;
+          await api(`/api/surveys/${s.id}`, { method: 'DELETE' });
+          loadSurveys();
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function openSurveyEditor(survey = null) {
+      document.getElementById('surveyListPanel').classList.add('hidden');
+      document.getElementById('surveyRespPanel').classList.add('hidden');
+      document.getElementById('surveyEditorPanel').classList.remove('hidden');
+      document.getElementById('surveySaveMsg').classList.add('hidden');
+
+      document.getElementById('editorHeading').textContent = survey ? 'Edit Survey' : 'Buat Survey Baru';
+      document.getElementById('editSurveyId').value = survey ? survey.id : '';
+      document.getElementById('surveyTitleInput').value = survey ? survey.title : '';
+      document.getElementById('surveyDescInput').value = survey ? survey.description : '';
+      document.getElementById('surveySlugInput').value = survey ? survey.slug : '';
+      document.getElementById('surveyActiveInput').value = survey ? (survey.is_active ? '1' : '0') : '1';
+      currentQuestions = survey
+        ? JSON.parse(JSON.stringify(survey.questions))
+        : [{ id: 'q1', type: 'short', label: 'Nama Lengkap / Desa', required: true, options: [] }];
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      currentQuestions.forEach((q, idx) => {
+        const div = document.createElement('div');
+        div.className = 'q-item';
+        const hasOpts = ['radio', 'checkbox', 'dropdown'].includes(q.type);
+        div.innerHTML = `
+          <div class="q-grid">
+            <div>
+              <label style="margin-top:0;">Pertanyaan ${idx + 1}</label>
+              <input type="text" class="q-label" value="${esc(q.label)}" placeholder="Tulis pertanyaan..." />
+            </div>
+            <div>
+              <label style="margin-top:0;">Tipe Jawaban</label>
+              <select class="q-type">
+                ${Q_TYPES.map(([v, l]) => `<option value="${v}" ${q.type === v ? 'selected' : ''}>${l}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          ${hasOpts ? `
+            <div class="opts-box">
+              <label style="margin-top:6px;">Opsi Jawaban</label>
+              <div class="opts-list"></div>
+              <button type="button" class="btn btn-sm add-opt-btn">+ Tambah Opsi</button>
+            </div>
+          ` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
+            <label class="check-inline"><input type="checkbox" class="q-req" ${q.required ? 'checked' : ''} /> Wajib diisi</label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm move-up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-sm move-dn" ${idx === currentQuestions.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-sm btn-danger del-q">Hapus</button>
+            </div>
+          </div>
+        `;
+        div.querySelector('.q-label').addEventListener('input', (e) => { q.label = e.target.value; });
+        div.querySelector('.q-req').addEventListener('change', (e) => { q.required = e.target.checked; });
+        div.querySelector('.q-type').addEventListener('change', (e) => {
+          q.type = e.target.value;
+          if (['radio', 'checkbox', 'dropdown'].includes(q.type) && (!q.options || !q.options.length)) {
+            q.options = ['Opsi 1', 'Opsi 2'];
+          }
+          renderQuestions();
+        });
+        if (hasOpts) {
+          const optsList = div.querySelector('.opts-list');
+          (q.options || []).forEach((opt, oIdx) => {
+            const row = document.createElement('div');
+            row.className = 'opt-row';
+            row.innerHTML = `<input type="text" value="${esc(opt)}" /><button type="button" class="btn btn-sm btn-danger">×</button>`;
+            row.querySelector('input').addEventListener('input', (e) => { q.options[oIdx] = e.target.value; });
+            row.querySelector('button').addEventListener('click', () => {
+              q.options.splice(oIdx, 1);
+              renderQuestions();
+            });
+            optsList.appendChild(row);
+          });
+          div.querySelector('.add-opt-btn').addEventListener('click', () => {
+            q.options = q.options || [];
+            q.options.push(`Opsi ${q.options.length + 1}`);
+            renderQuestions();
+          });
+        }
+        div.querySelector('.move-up').addEventListener('click', () => {
+          [currentQuestions[idx - 1], currentQuestions[idx]] = [currentQuestions[idx], currentQuestions[idx - 1]];
+          renderQuestions();
+        });
+        div.querySelector('.move-dn').addEventListener('click', () => {
+          [currentQuestions[idx + 1], currentQuestions[idx]] = [currentQuestions[idx], currentQuestions[idx + 1]];
+          renderQuestions();
+        });
+        div.querySelector('.del-q').addEventListener('click', () => {
+          currentQuestions.splice(idx, 1);
+          renderQuestions();
+        });
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('newSurveyBtn').addEventListener('click', () => openSurveyEditor(null));
+    document.getElementById('cancelEditSurveyBtn').addEventListener('click', () => {
+      document.getElementById('surveyEditorPanel').classList.add('hidden');
+      document.getElementById('surveyListPanel').classList.remove('hidden');
+    });
+    document.getElementById('addQuestionBtn').addEventListener('click', () => {
+      currentQuestions.push({
+        id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        type: 'short',
+        label: '',
+        required: false,
+        options: []
+      });
+      renderQuestions();
+    });
+
+    document.getElementById('saveSurveyBtn').addEventListener('click', async () => {
+      const msg = document.getElementById('surveySaveMsg');
+      msg.classList.add('hidden');
+      const payload = {
+        id: document.getElementById('editSurveyId').value || undefined,
+        title: document.getElementById('surveyTitleInput').value.trim(),
+        description: document.getElementById('surveyDescInput').value.trim(),
+        slug: document.getElementById('surveySlugInput').value.trim(),
+        is_active: document.getElementById('surveyActiveInput').value === '1',
+        questions: currentQuestions.map((q, i) => ({
+          id: q.id || `q${i + 1}`,
+          type: q.type,
+          label: q.label.trim() || `Pertanyaan ${i + 1}`,
+          required: Boolean(q.required),
+          options: ['radio', 'checkbox', 'dropdown'].includes(q.type) ? (q.options || []).filter((o) => o.trim()) : []
+        }))
+      };
+      try {
+        await api('/api/surveys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('surveyEditorPanel').classList.add('hidden');
+        document.getElementById('surveyListPanel').classList.remove('hidden');
+        loadSurveys();
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.classList.remove('hidden');
+      }
+    });
+
+    async function openSurveyResponses(surveyId) {
+      document.getElementById('surveyListPanel').classList.add('hidden');
+      document.getElementById('surveyRespPanel').classList.remove('hidden');
+      const data = await api(`/api/surveys/${surveyId}/responses`);
+      document.getElementById('respTitle').textContent = `Hasil: ${data.survey.title}`;
+      document.getElementById('respCountSub').textContent = `${data.responses.length} responden`;
+      document.getElementById('exportCsvLink').href = `/api/surveys/${surveyId}/export`;
+
+      const wrap = document.getElementById('respTableWrap');
+      if (!data.responses.length) {
+        wrap.innerHTML = '<p class="muted">Belum ada responden yang mengisi survey ini.</p>';
+        return;
+      }
+      const qs = data.survey.questions;
+      let html = '<table><thead><tr><th>Waktu</th>' + qs.map((q) => `<th>${esc(q.label)}</th>`).join('') + '</tr></thead><tbody>';
+      data.responses.forEach((r) => {
+        const dt = new Date(r.submitted_at * 1000).toLocaleString('id-ID');
+        html += `<tr><td>${esc(dt)}</td>` + qs.map((q) => {
+          let v = r.answers[q.id] ?? '';
+          if (Array.isArray(v)) v = v.join(', ');
+          return `<td>${esc(String(v))}</td>`;
+        }).join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    document.getElementById('backFromRespBtn').addEventListener('click', () => {
+      document.getElementById('surveyRespPanel').classList.add('hidden');
+      document.getElementById('surveyListPanel').classList.remove('hidden');
+    });
+
+    // --- Files ---
+    async function loadFiles() {
+      const data = await api('/api/files');
+      const tbody = document.getElementById('filesTbody');
+      tbody.innerHTML = '';
+      if (!data.files.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">Belum ada dokumen yang diunggah.</td></tr>';
+        return;
+      }
+      data.files.forEach((f) => {
+        const tr = document.createElement('tr');
+        const kb = (f.size_bytes / 1024).toFixed(1) + ' KB';
+        const url = `${location.origin}/files/${f.id}`;
+        tr.innerHTML = `
+          <td>${esc(f.original_name)}</td>
+          <td><span class="badge">${esc(f.ext.replace('.', '').toUpperCase())}</span></td>
+          <td>${esc(f.category)}</td>
+          <td>${kb}</td>
+          <td><button class="btn btn-sm copy-file">Salin Link</button></td>
+          <td style="display:flex;gap:6px;">
+            <a class="btn btn-sm" href="/files/${f.id}" target="_blank">Buka</a>
+            <button class="btn btn-sm btn-danger del-file">Hapus</button>
+          </td>
+        `;
+        tr.querySelector('.copy-file').addEventListener('click', (e) => {
+          navigator.clipboard?.writeText(url);
+          e.target.textContent = 'Tersalin!';
+          setTimeout(() => (e.target.textContent = 'Salin Link'), 1500);
+        });
+        tr.querySelector('.del-file').addEventListener('click', async () => {
+          if (!confirm(`Hapus file "${f.original_name}"?`)) return;
+          await api(`/api/files/${f.id}`, { method: 'DELETE' });
+          loadFiles();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('uploadMsg');
+      msg.classList.add('hidden');
+      const fd = new FormData();
+      fd.append('file', document.getElementById('fileInput').files[0]);
+      fd.append('category', document.getElementById('fileCategory').value);
+      fd.append('is_public', document.getElementById('filePublic').checked ? '1' : '0');
+      try {
+        await api('/api/files', { method: 'POST', body: fd });
+        document.getElementById('uploadForm').reset();
+        document.getElementById('filePublic').checked = true;
+        msg.className = 'ok-msg';
+        msg.textContent = 'File berhasil diunggah.';
+        msg.classList.remove('hidden');
+        loadFiles();
+      } catch (err) {
+        msg.className = 'err';
+        msg.textContent = err.message;
+        msg.classList.remove('hidden');
+      }
+    });
+
+    // --- Password ---
+    document.getElementById('pwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('pwMsg');
+      msg.classList.add('hidden');
+      try {
+        await api('/api/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            old_password: document.getElementById('oldPw').value,
+            new_password: document.getElementById('newPw').value
+          })
+        });
+        document.getElementById('pwForm').reset();
+        msg.className = 'ok-msg';
+        msg.textContent = 'Password berhasil diubah.';
+        msg.classList.remove('hidden');
+      } catch (err) {
+        msg.className = 'err';
+        msg.textContent = err.message;
+        msg.classList.remove('hidden');
+      }
+    });
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

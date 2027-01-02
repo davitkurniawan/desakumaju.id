@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survey — desakumaju.id</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: rgba(255, 255, 255, 0.94);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.25), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.24), transparent 50%),
+        linear-gradient(145deg, #061830 0%, #0d2b52 50%, #111c44 100%);
+      padding: 28px 16px 56px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 48px rgba(2, 6, 23, 0.35);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #bae6fd; margin-bottom: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #67e8f9; }
+    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+    .desc { color: rgba(255, 255, 255, 0.72); font-size: 0.9rem; line-height: 1.5; }
+    .q-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; }
+    .req { color: #f87171; margin-left: 3px; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+      background: rgba(6, 20, 44, 0.55);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #67e8f9; }
+    textarea { min-height: 90px; resize: vertical; }
+    .choice {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .choice:hover { background: rgba(34, 211, 238, 0.08); border-color: rgba(103, 232, 249, 0.35); }
+    .scale-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .scale-btn {
+      flex: 1; min-width: 44px; text-align: center;
+      padding: 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      cursor: pointer; font-weight: 600;
+    }
+    .scale-btn input { display: none; }
+    .scale-btn.active { background: rgba(34, 211, 238, 0.24); border-color: #67e8f9; color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 22px; border-radius: 12px; border: 0;
+      background: linear-gradient(135deg, #06b6d4, #6366f1); color: #fff;
+      font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .err { color: #fca5a5; font-size: 0.86rem; margin-bottom: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loadingBox" class="glass">Memuat formulir survey...</div>
+    <div id="errorBox" class="glass hidden"></div>
+    <form id="surveyForm" class="hidden">
+      <div class="glass" style="border-top: 4px solid #22d3ee;">
+        <div class="brand"><span class="brand-dot"></span><span>desakumaju.id</span></div>
+        <h1 id="surveyTitle"></h1>
+        <p class="desc" id="surveyDesc"></p>
+      </div>
+      <div id="questionsWrap"></div>
+      <div id="submitErr" class="err hidden"></div>
+      <button class="btn" type="submit">Kirim Jawaban</button>
+    </form>
+    <div id="doneBox" class="glass hidden" style="text-align:center;">
+      <h1 style="color:#67e8f9;">Terima Kasih!</h1>
+      <p class="desc" style="margin-top:8px;">Jawaban survey Anda telah berhasil disimpan.</p>
+    </div>
+  </div>
+
+  <script>
+    const slug = decodeURIComponent(location.pathname.replace(/^\/s\//, '').replace(/\/+$/, ''));
+    const loadingBox = document.getElementById('loadingBox');
+    const errorBox = document.getElementById('errorBox');
+    const surveyForm = document.getElementById('surveyForm');
+    const doneBox = document.getElementById('doneBox');
+    let surveyData = null;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function loadSurvey() {
+      try {
+        const res = await fetch(`/api/public/survey/${encodeURIComponent(slug)}`);
+        const data = await res.json();
+        loadingBox.classList.add('hidden');
+        if (!res.ok) {
+          errorBox.innerHTML = `<h2>Survey Tidak Ditemukan</h2><p class="desc" style="margin-top:6px;">${esc(data.error || 'Tautan tidak valid.')}</p>`;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        if (!data.is_active) {
+          errorBox.innerHTML = `<h2>${esc(data.title)}</h2><p class="desc" style="margin-top:6px;">Survey ini sudah ditutup dan tidak lagi menerima jawaban.</p>`;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        surveyData = data;
+        document.title = `${data.title} — desakumaju.id`;
+        document.getElementById('surveyTitle').textContent = data.title;
+        document.getElementById('surveyDesc').textContent = data.description || '';
+        renderQuestions(data.questions || []);
+        surveyForm.classList.remove('hidden');
+      } catch {
+        loadingBox.classList.add('hidden');
+        errorBox.textContent = 'Gagal memuat survey.';
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function renderQuestions(questions) {
+      const wrap = document.getElementById('questionsWrap');
+      wrap.innerHTML = '';
+      questions.forEach((q) => {
+        const card = document.createElement('div');
+        card.className = 'glass';
+        const reqMark = q.required ? '<span class="req">*</span>' : '';
+        let fieldHtml = '';
+
+        if (q.type === 'short') {
+          fieldHtml = `<input type="text" name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="Jawaban Anda" />`;
+        } else if (q.type === 'paragraph') {
+          fieldHtml = `<textarea name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="Tulis jawaban lengkap..."></textarea>`;
+        } else if (q.type === 'number') {
+          fieldHtml = `<input type="number" name="${esc(q.id)}" ${q.required ? 'required' : ''} placeholder="0" />`;
+        } else if (q.type === 'date') {
+          fieldHtml = `<input type="date" name="${esc(q.id)}" ${q.required ? 'required' : ''} />`;
+        } else if (q.type === 'dropdown') {
+          fieldHtml = `<select name="${esc(q.id)}" ${q.required ? 'required' : ''}><option value="">-- Pilih --</option>${(q.options || []).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+        } else if (q.type === 'radio') {
+          fieldHtml = (q.options || []).map((o, i) => `
+            <label class="choice">
+              <input type="radio" name="${esc(q.id)}" value="${esc(o)}" ${q.required && i === 0 ? 'required' : ''} />
+              <span>${esc(o)}</span>
+            </label>
+          `).join('');
+        } else if (q.type === 'checkbox') {
+          fieldHtml = (q.options || []).map((o) => `
+            <label class="choice">
+              <input type="checkbox" name="${esc(q.id)}" value="${esc(o)}" />
+              <span>${esc(o)}</span>
+            </label>
+          `).join('');
+        } else if (q.type === 'scale') {
+          fieldHtml = `<div class="scale-row">${[1, 2, 3, 4, 5].map((n) => `
+            <label class="scale-btn"><input type="radio" name="${esc(q.id)}" value="${n}" ${q.required && n === 1 ? 'required' : ''} />${n}</label>
+          `).join('')}</div>`;
+        }
+
+        card.innerHTML = `<div class="q-title">${esc(q.label)}${reqMark}</div>${fieldHtml}`;
+        if (q.type === 'scale') {
+          card.querySelectorAll('.scale-btn').forEach((lbl) => {
+            lbl.addEventListener('click', () => {
+              card.querySelectorAll('.scale-btn').forEach((x) => x.classList.remove('active'));
+              lbl.classList.add('active');
+            });
+          });
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    surveyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('submitErr');
+      errEl.classList.add('hidden');
+      const answers = {};
+      (surveyData.questions || []).forEach((q) => {
+        if (q.type === 'checkbox') {
+          answers[q.id] = Array.from(surveyForm.querySelectorAll(`input[name="${CSS.escape(q.id)}"]:checked`)).map((el) => el.value);
+        } else if (q.type === 'radio' || q.type === 'scale') {
+          const checked = surveyForm.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);
+          answers[q.id] = checked ? checked.value : '';
+        } else {
+          const el = surveyForm.querySelector(`[name="${CSS.escape(q.id)}"]`);
+          answers[q.id] = el ? el.value : '';
+        }
+      });
+
+      try {
+        const res = await fetch(`/api/public/survey/${encodeURIComponent(slug)}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers })
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || 'Gagal mengirim jawaban');
+        surveyForm.classList.add('hidden');
+        doneBox.classList.remove('hidden');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    loadSurvey();
+  </script>
+</body>
+</html>
