@@ -972,6 +972,30 @@
       margin-top: 2px;
     }
 
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .map-typewriter {
+      margin-top: 6px;
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #67e8f9;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+      min-height: 1.45em;
+      max-width: min(720px, 92vw);
+    }
+
+    .map-typewriter::after {
+      content: '▌';
+      margin-left: 2px;
+      color: #a5f3fc;
+      animation: blinkCursor 0.75s step-end infinite;
+    }
+
     .map-canvas-wrap {
       flex: 1;
       width: 100%;
@@ -1350,13 +1374,13 @@
       <div>
         <h2 class="map-title" id="mapTitle">Peta Sebaran</h2>
         <div class="map-sub" id="mapSub">Provinsi Lampung</div>
+        <div class="map-typewriter" id="mapInfoPill" aria-live="polite"></div>
       </div>
       <button class="chart-back" id="mapBackBtn" type="button">← Kembali</button>
     </div>
     <div class="map-canvas-wrap">
       <svg class="full-map-svg" id="fullMapSvg" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-    <div class="map-info-pill" id="mapInfoPill">Klik titik lokasi Kab/Kota pada peta untuk melihat rincian capaian</div>
   </div>
 
   <footer class="site-footer">© 2027 desakumaju.id &nbsp;|&nbsp; Pusdatin Bangda &nbsp;|&nbsp; apidesa &nbsp;|&nbsp; hagakawa &nbsp;|&nbsp; kitasedesa</footer>
@@ -2424,6 +2448,24 @@
     const fullMapSvg = document.getElementById('fullMapSvg');
     const mapInfoPill = document.getElementById('mapInfoPill');
     const mapBackBtn = document.getElementById('mapBackBtn');
+    let typewriterTimer = null;
+
+    function typewriteText(el, text) {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+      }
+      el.textContent = '';
+      let idx = 0;
+      typewriterTimer = setInterval(() => {
+        idx += 1;
+        el.textContent = text.slice(0, idx);
+        if (idx >= text.length) {
+          clearInterval(typewriterTimer);
+          typewriterTimer = null;
+        }
+      }, 15);
+    }
 
     function renderMapOverlay(selectedKab = undefined) {
       const dataset = CHARTS[activeChartLabel];
@@ -2474,10 +2516,10 @@
         const kabObj = progTree[focusKab] || {};
         const kecCount = Object.keys(kabObj).length;
         const desaCount = Object.values(kabObj).reduce((s, d) => s + Object.keys(d).length, 0);
-        mapInfoPill.textContent = `${focusKab}: ${fmtNum(s25 + s26)} ${unitLower} (2025: ${fmtNum(s25)} · 2026: ${fmtNum(s26)}) · ${kecCount} Kec · ${desaCount} Desa`;
+        typewriteText(mapInfoPill, `[LOKASI] ${focusKab.toUpperCase()} // ${fmtNum(s25 + s26)} ${unitLower} (2025: ${fmtNum(s25)} | 2026: ${fmtNum(s26)}) // ${kecCount} Kec · ${desaCount} Desa`);
       } else {
         const activeCount = totals.filter((t) => t > 0).length;
-        mapInfoPill.textContent = `${activeCount} Kab/Kota penerima · Klik titik lokasi pada peta untuk melihat rincian`;
+        typewriteText(mapInfoPill, `[SCAN] ${activeCount} Kab/Kota terdeteksi — pilih titik lokasi untuk investigasi...`);
       }
 
       fullMapSvg.querySelectorAll('.map-pin').forEach((pin) => {
@@ -2496,6 +2538,10 @@
     });
 
     mapBackBtn.addEventListener('click', () => {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+      }
       document.body.classList.remove('map-mode');
       mapOverlay.setAttribute('aria-hidden', 'true');
     });
