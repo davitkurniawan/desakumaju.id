@@ -398,12 +398,29 @@
                 <input type="file" id="fileInput" accept=".pdf,.xls,.xlsx" required />
               </div>
               <div>
-                <label>Kategori</label>
+                <label>Kategori (Cabang desakumaju.id)</label>
                 <select id="fileCategory">
-                  <option value="Data Desa">Data Desa</option>
-                  <option value="Laporan">Laporan</option>
-                  <option value="Regulasi">Regulasi / SK</option>
-                  <option value="Umum">Umum</option>
+                  <optgroup label="Cabang Kanan (Program Utama)">
+                    <option value="Hilirisasi">1. Hilirisasi</option>
+                    <option value="BUMDes">2. BUMDes</option>
+                    <option value="Desa Ekspor">3. Desa Ekspor</option>
+                    <option value="Desa Wisata Budaya">4. Desa Wisata Budaya</option>
+                    <option value="Desa Tapis">5. Desa Tapis</option>
+                    <option value="Desa Gema">6. Desa Gema</option>
+                    <option value="Vokasi">7. Vokasi</option>
+                    <option value="PHC">8. PHC</option>
+                    <option value="Jalan Desa">9. Jalan Desa</option>
+                    <option value="KKN Desa">10. KKN Desa</option>
+                  </optgroup>
+                  <optgroup label="Cabang Kiri (Indikator Desa)">
+                    <option value="Layanan Dasar">1. Layanan Dasar</option>
+                    <option value="Sosial">2. Sosial</option>
+                    <option value="Ekonomi">3. Ekonomi</option>
+                    <option value="Lingkungan">4. Lingkungan</option>
+                    <option value="Aksesibilitas">5. Aksesibilitas</option>
+                    <option value="Tata Kelola Pemerintahan Desa">6. Tata Kelola Pemerintahan Desa</option>
+                  </optgroup>
+                  <option value="Umum">Umum / Lainnya</option>
                 </select>
               </div>
             </div>
@@ -791,7 +808,7 @@
         const url = `${location.origin}/files/${f.id}`;
         tr.innerHTML = `
           <td>${esc(f.original_name)}</td>
-          <td><span class="badge">${esc(f.ext.replace('.', '').toUpperCase())}</span></td>
+          <td><span class="badge">${esc(f.ext.replace('.', '').toUpperCase())}</span> <span class="badge ${f.is_public ? '' : 'closed'}">${f.is_public ? 'Publik' : 'Privat'}</span></td>
           <td>${esc(f.category)}</td>
           <td>${kb}</td>
           <td><button class="btn btn-sm copy-file">Salin Link</button></td>

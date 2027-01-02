@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>desakumaju</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1068,6 +1068,89 @@
       max-width: 92vw;
     }
 
+    /* Public Branch Documents Modal */
+    .docs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .docs-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .docs-card {
+      width: min(560px, 94vw);
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(12, 32, 64, 0.82);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.5);
+    }
+
+    .docs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .docs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+    }
+
+    .doc-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      word-break: break-word;
+    }
+
+    .doc-meta {
+      font-size: 0.74rem;
+      color: rgba(186, 230, 253, 0.72);
+      margin-top: 2px;
+    }
+
+    .doc-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: rgba(34, 211, 238, 0.16);
+      color: #e0f2fe;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
     /* Proportional Laptop-Identical Scaling on Mobile/Tablet */
     @media (max-width: 1023px) {
       html, body {
@@ -1354,7 +1437,10 @@
             <span class="dash-ring"></span>
             <span>desakumaju</span>
           </div>
-          <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="chart-back hidden" id="chartDocsBtn" type="button" style="display:none;border-color:rgba(103,232,249,0.45);color:#bae6fd;">Dokumen</button>
+            <button class="chart-back" id="chartBackBtn" type="button">← Kembali</button>
+          </div>
         </div>
         <button class="dash-profile" id="dashProfileBtn" type="button" title="Klik untuk melihat peta titik lokasi">
           <div class="profile-ring" id="profileRing">134</div>
@@ -1372,6 +1458,19 @@
       </aside>
     </section>
   </main>
+
+  <div class="docs-modal" id="docsModal" aria-hidden="true">
+    <div class="docs-card">
+      <div class="docs-head">
+        <div>
+          <h3 id="docsModalTitle" style="font-size:1.05rem;font-weight:600;color:rgba(255,255,255,0.96);">Dokumen Program</h3>
+          <div id="docsModalSub" style="font-size:0.76rem;color:rgba(186,230,253,0.75);margin-top:2px;">File publik terkait</div>
+        </div>
+        <button class="chart-back" id="docsCloseBtn" type="button">✕ Tutup</button>
+      </div>
+      <div class="docs-list" id="docsModalList"></div>
+    </div>
+  </div>
 
   <div class="map-overlay" id="mapOverlay" aria-hidden="true">
     <div class="map-top-bar">
@@ -1982,15 +2081,75 @@
       animateSync(460);
     });
 
+    const PUBLIC_FILES_BY_CAT = {};
+    fetch('/api/public/files')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.files)) return;
+        data.files.forEach((f) => {
+          (PUBLIC_FILES_BY_CAT[f.category] = PUBLIC_FILES_BY_CAT[f.category] || []).push(f);
+        });
+      })
+      .catch(() => {});
+
+    const docsModal = document.getElementById('docsModal');
+    const docsModalTitle = document.getElementById('docsModalTitle');
+    const docsModalSub = document.getElementById('docsModalSub');
+    const docsModalList = document.getElementById('docsModalList');
+    const docsCloseBtn = document.getElementById('docsCloseBtn');
+    const chartDocsBtn = document.getElementById('chartDocsBtn');
+
+    function openDocsModal(category) {
+      const files = PUBLIC_FILES_BY_CAT[category] || [];
+      if (!files.length) return;
+      docsModalTitle.textContent = `Dokumen — ${category}`;
+      docsModalSub.textContent = `${files.length} file tersedia untuk diunduh/dibuka`;
+      docsModalList.innerHTML = '';
+      files.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'doc-row';
+        const kb = (f.size_bytes / 1024).toFixed(1) + ' KB';
+        const ext = (f.ext || '').replace('.', '').toUpperCase();
+        row.innerHTML = `
+          <div>
+            <div class="doc-name"></div>
+            <div class="doc-meta">${ext} · ${kb}</div>
+          </div>
+          <a class="doc-btn" href="/files/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">Buka / Unduh</a>
+        `;
+        row.querySelector('.doc-name').textContent = f.original_name;
+        docsModalList.appendChild(row);
+      });
+      docsModal.classList.add('open');
+      docsModal.setAttribute('aria-hidden', 'false');
+    }
+
+    docsCloseBtn.addEventListener('click', () => {
+      docsModal.classList.remove('open');
+      docsModal.setAttribute('aria-hidden', 'true');
+    });
+    docsModal.addEventListener('click', (e) => {
+      if (e.target === docsModal) docsCloseBtn.click();
+    });
+    chartDocsBtn.addEventListener('click', () => {
+      if (activeChartLabel) openDocsModal(activeChartLabel);
+    });
+
     allBranchNodes.forEach((btn) => {
       const subKey = btn.dataset.sub;
       const chartKey = btn.dataset.chart;
-      if (!subKey && !chartKey) return;
+      const labelText = btn.textContent.replace(/^\d+\.\s*/, '').trim();
 
       btn.addEventListener('click', () => {
         if (!isExpanded) return;
         if (chartKey) {
           openChart(chartKey);
+          return;
+        }
+        if (!subKey) {
+          if ((PUBLIC_FILES_BY_CAT[labelText] || []).length) {
+            openDocsModal(labelText);
+          }
           return;
         }
         clearTimers();
@@ -2417,6 +2576,13 @@
       activeKab = null;
       activeKec = null;
       activeDesa = null;
+      const docCount = (PUBLIC_FILES_BY_CAT[label] || []).length;
+      if (docCount > 0) {
+        chartDocsBtn.textContent = `Dokumen (${docCount})`;
+        chartDocsBtn.style.display = 'inline-flex';
+      } else {
+        chartDocsBtn.style.display = 'none';
+      }
       renderDrilldown();
       stage.classList.add('chart-mode');
       chartPanel.setAttribute('aria-hidden', 'false');

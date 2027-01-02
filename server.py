@@ -252,6 +252,13 @@ class AppHandler(BaseHTTPRequestHandler):
                 ).fetchall()
             return self._send_json(200, {'files': [dict(r) for r in rows]})
 
+        if path == '/api/public/files':
+            with get_db() as conn:
+                rows = conn.execute(
+                    "SELECT id, original_name, ext, size_bytes, category, created_at FROM files WHERE is_public = 1 ORDER BY created_at DESC"
+                ).fetchall()
+            return self._send_json(200, {'files': [dict(r) for r in rows]})
+
         if path.startswith('/files/'):
             file_id = path.split('/files/', 1)[1].strip('/')
             with get_db() as conn:
