@@ -741,8 +741,9 @@
           id: q.id || `q${i + 1}`,
           type: q.type,
           label: q.label.trim() || `Pertanyaan ${i + 1}`,
+          hint: q.hint || '',
           required: Boolean(q.required),
-          options: ['radio', 'checkbox', 'dropdown'].includes(q.type) ? (q.options || []).filter((o) => o.trim()) : []
+          options: ['radio', 'checkbox', 'dropdown', 'program_block'].includes(q.type) ? (q.options || []).filter((o) => o.trim()) : []
         }))
       };
       try {
@@ -773,13 +774,21 @@
         wrap.innerHTML = '<p class="muted">Belum ada responden yang mengisi survey ini.</p>';
         return;
       }
-      const qs = data.survey.questions;
+      const qs = data.survey.questions.filter((q) => q.type !== 'section');
       let html = '<table><thead><tr><th>Waktu</th>' + qs.map((q) => `<th>${esc(q.label)}</th>`).join('') + '</tr></thead><tbody>';
       data.responses.forEach((r) => {
         const dt = new Date(r.submitted_at * 1000).toLocaleString('id-ID');
         html += `<tr><td>${esc(dt)}</td>` + qs.map((q) => {
           let v = r.answers[q.id] ?? '';
-          if (Array.isArray(v)) v = v.join(', ');
+          if (v && typeof v === 'object' && !Array.isArray(v)) {
+            v = `${v.provinsi || ''} / ${v.kabupaten || ''} / ${v.kecamatan || ''} / ${v.desa || ''}`;
+          } else if (Array.isArray(v)) {
+            if (v.length && typeof v[0] === 'object') {
+              v = v.map((p) => `[${p.program || ''}] ${p.status || ''}${p.status === 'Sudah' ? ' — ' + (p.kondisi || '') : ''}`).join(' ; ');
+            } else {
+              v = v.join(', ');
+            }
+          }
           return `<td>${esc(String(v))}</td>`;
         }).join('') + '</tr>';
       });

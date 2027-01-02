@@ -16,7 +16,7 @@
         linear-gradient(145deg, #061830 0%, #0d2b52 50%, #111c44 100%);
       padding: 28px 16px 56px;
     }
-    .wrap { max-width: 680px; margin: 0 auto; }
+    .wrap { max-width: 720px; margin: 0 auto; }
     .glass {
       background: rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(14px);
@@ -27,12 +27,25 @@
       margin-bottom: 16px;
       box-shadow: 0 18px 48px rgba(2, 6, 23, 0.35);
     }
+    .section-card {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(103, 232, 249, 0.38);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 22px 0 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #bae6fd;
+    }
     .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #bae6fd; margin-bottom: 10px; }
     .brand-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #67e8f9; }
-    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
     .desc { color: rgba(255, 255, 255, 0.72); font-size: 0.9rem; line-height: 1.5; }
-    .q-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; }
+    .q-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+    .q-hint { font-size: 0.8rem; color: rgba(186, 230, 253, 0.75); margin-bottom: 12px; line-height: 1.45; }
     .req { color: #f87171; margin-left: 3px; }
+    label.sub-lbl { display: block; font-size: 0.78rem; color: rgba(186, 230, 253, 0.85); margin: 10px 0 5px; font-weight: 500; }
     input[type="text"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -45,7 +58,9 @@
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: #67e8f9; }
-    textarea { min-height: 90px; resize: vertical; }
+    textarea { min-height: 84px; resize: vertical; }
+    .wilayah-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .wilayah-grid { grid-template-columns: 1fr; } }
     .choice {
       display: flex; align-items: center; gap: 10px;
       padding: 9px 12px; border-radius: 10px; margin-bottom: 6px;
@@ -64,11 +79,27 @@
     }
     .scale-btn input { display: none; }
     .scale-btn.active { background: rgba(34, 211, 238, 0.24); border-color: #67e8f9; color: #fff; }
+    .prog-card {
+      padding: 14px; border-radius: 14px; margin-bottom: 12px;
+      background: rgba(6, 20, 44, 0.48);
+      border: 1px solid rgba(186, 230, 253, 0.2);
+    }
+    .prog-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 11px 22px; border-radius: 12px; border: 0;
       background: linear-gradient(135deg, #06b6d4, #6366f1); color: #fff;
       font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline {
+      padding: 7px 13px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: rgba(34, 211, 238, 0.14); color: #e0f2fe; cursor: pointer;
+    }
+    .btn-danger-sm {
+      padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(239, 68, 68, 0.16); color: #fecaca; cursor: pointer;
     }
     .err { color: #fca5a5; font-size: 0.86rem; margin-bottom: 12px; }
     .hidden { display: none !important; }
@@ -101,6 +132,7 @@
     const surveyForm = document.getElementById('surveyForm');
     const doneBox = document.getElementById('doneBox');
     let surveyData = null;
+    let wilayahTree = {};
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,17 +142,25 @@
       try {
         const res = await fetch(`/api/public/survey/${encodeURIComponent(slug)}`);
         const data = await res.json();
-        loadingBox.classList.add('hidden');
         if (!res.ok) {
+          loadingBox.classList.add('hidden');
           errorBox.innerHTML = `<h2>Survey Tidak Ditemukan</h2><p class="desc" style="margin-top:6px;">${esc(data.error || 'Tautan tidak valid.')}</p>`;
           errorBox.classList.remove('hidden');
           return;
         }
         if (!data.is_active) {
+          loadingBox.classList.add('hidden');
           errorBox.innerHTML = `<h2>${esc(data.title)}</h2><p class="desc" style="margin-top:6px;">Survey ini sudah ditutup dan tidak lagi menerima jawaban.</p>`;
           errorBox.classList.remove('hidden');
           return;
         }
+        if ((data.questions || []).some((q) => q.type === 'wilayah')) {
+          try {
+            const wr = await fetch('/api/public/wilayah');
+            if (wr.ok) wilayahTree = await wr.json();
+          } catch {}
+        }
+        loadingBox.classList.add('hidden');
         surveyData = data;
         document.title = `${data.title} — desakumaju.id`;
         document.getElementById('surveyTitle').textContent = data.title;
@@ -138,9 +178,18 @@
       const wrap = document.getElementById('questionsWrap');
       wrap.innerHTML = '';
       questions.forEach((q) => {
+        if (q.type === 'section') {
+          const sec = document.createElement('div');
+          sec.className = 'section-card';
+          sec.textContent = q.label;
+          wrap.appendChild(sec);
+          return;
+        }
+
         const card = document.createElement('div');
         card.className = 'glass';
         const reqMark = q.required ? '<span class="req">*</span>' : '';
+        const hintHtml = q.hint ? `<div class="q-hint">${esc(q.hint)}</div>` : '<div style="margin-bottom:10px;"></div>';
         let fieldHtml = '';
 
         if (q.type === 'short') {
@@ -171,9 +220,40 @@
           fieldHtml = `<div class="scale-row">${[1, 2, 3, 4, 5].map((n) => `
             <label class="scale-btn"><input type="radio" name="${esc(q.id)}" value="${n}" ${q.required && n === 1 ? 'required' : ''} />${n}</label>
           `).join('')}</div>`;
+        } else if (q.type === 'wilayah') {
+          const provs = Object.keys(wilayahTree);
+          fieldHtml = `
+            <div class="wilayah-grid" data-wilayah="${esc(q.id)}">
+              <div>
+                <label class="sub-lbl">Provinsi ${reqMark}</label>
+                <select class="w-prov" ${q.required ? 'required' : ''}>
+                  <option value="">-- Pilih Provinsi --</option>
+                  ${provs.map((p) => `<option value="${esc(p)}" ${p === 'Lampung' ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="sub-lbl">Kabupaten/Kota ${reqMark}</label>
+                <select class="w-kab" ${q.required ? 'required' : ''}><option value="">-- Pilih Kabupaten/Kota --</option></select>
+              </div>
+              <div>
+                <label class="sub-lbl">Kecamatan ${reqMark}</label>
+                <select class="w-kec" ${q.required ? 'required' : ''}><option value="">-- Pilih Kecamatan --</option></select>
+              </div>
+              <div>
+                <label class="sub-lbl">Desa/Kelurahan ${reqMark}</label>
+                <select class="w-desa" ${q.required ? 'required' : ''}><option value="">-- Pilih Desa/Kelurahan --</option></select>
+              </div>
+            </div>
+          `;
+        } else if (q.type === 'program_block') {
+          fieldHtml = `
+            <div class="prog-list" data-prog="${esc(q.id)}"></div>
+            <button type="button" class="btn-outline add-prog-btn">+ Tambah Program Lain</button>
+          `;
         }
 
-        card.innerHTML = `<div class="q-title">${esc(q.label)}${reqMark}</div>${fieldHtml}`;
+        card.innerHTML = `<div class="q-title">${esc(q.label)}${reqMark}</div>${hintHtml}${fieldHtml}`;
+
         if (q.type === 'scale') {
           card.querySelectorAll('.scale-btn').forEach((lbl) => {
             lbl.addEventListener('click', () => {
@@ -182,6 +262,81 @@
             });
           });
         }
+
+        if (q.type === 'wilayah') {
+          const provSel = card.querySelector('.w-prov');
+          const kabSel = card.querySelector('.w-kab');
+          const kecSel = card.querySelector('.w-kec');
+          const desaSel = card.querySelector('.w-desa');
+
+          function fillKabs() {
+            const p = provSel.value;
+            const kabs = p && wilayahTree[p] ? Object.keys(wilayahTree[p]) : [];
+            kabSel.innerHTML = '<option value="">-- Pilih Kabupaten/Kota --</option>' + kabs.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+            kecSel.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+            desaSel.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>';
+          }
+          function fillKecs() {
+            const p = provSel.value, k = kabSel.value;
+            const kecs = p && k && wilayahTree[p]?.[k] ? Object.keys(wilayahTree[p][k]) : [];
+            kecSel.innerHTML = '<option value="">-- Pilih Kecamatan --</option>' + kecs.map((kc) => `<option value="${esc(kc)}">${esc(kc)}</option>`).join('');
+            desaSel.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>';
+          }
+          function fillDesas() {
+            const p = provSel.value, k = kabSel.value, kc = kecSel.value;
+            const desas = p && k && kc && wilayahTree[p]?.[k]?.[kc] ? wilayahTree[p][k][kc] : [];
+            desaSel.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>' + desas.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+          }
+          provSel.addEventListener('change', fillKabs);
+          kabSel.addEventListener('change', fillKecs);
+          kecSel.addEventListener('change', fillDesas);
+          fillKabs();
+        }
+
+        if (q.type === 'program_block') {
+          const listEl = card.querySelector('.prog-list');
+          const opts = q.options || [];
+          function addProgramCard(canDelete) {
+            const pc = document.createElement('div');
+            pc.className = 'prog-card';
+            pc.innerHTML = `
+              <div class="prog-head">
+                <strong style="font-size:0.86rem;color:#67e8f9;">Program Desaku Maju</strong>
+                ${canDelete ? '<button type="button" class="btn-danger-sm del-prog">Hapus</button>' : ''}
+              </div>
+              <label class="sub-lbl">Jenis Program Desaku Maju *</label>
+              <select class="p-name" required>
+                <option value="">-- Pilih Jenis Program --</option>
+                ${opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+              </select>
+              <label class="sub-lbl">1. Apakah masyarakat desa/kelurahan sudah menerima bantuan/program tersebut saat ini? *</label>
+              <select class="p-status" required>
+                <option value="">-- Pilih Status --</option>
+                <option value="Sudah">Sudah</option>
+                <option value="Belum">Belum</option>
+              </select>
+              <div class="p-details hidden">
+                <label class="sub-lbl">2. Bagaimana kondisi dan pemanfaatan bantuan/program tersebut saat ini?</label>
+                <textarea class="p-kondisi" placeholder="Jelaskan kondisi terkini, intensitas pemanfaatan, serta siapa yang menggunakan..."></textarea>
+                <label class="sub-lbl">3. Apa manfaat atau dampak yang dirasakan masyarakat setelah menerima bantuan/program tersebut?</label>
+                <textarea class="p-manfaat" placeholder="Sertakan contoh atau perubahan yang dapat diamati..."></textarea>
+                <label class="sub-lbl">4. Apa kendala dan dukungan lanjutan yang dibutuhkan setelah menerima bantuan/program tersebut?</label>
+                <textarea class="p-kendala" placeholder="Contoh: pelatihan operator, biaya operasional, perawatan alat, akses pasar..."></textarea>
+              </div>
+            `;
+            const statusSel = pc.querySelector('.p-status');
+            const details = pc.querySelector('.p-details');
+            statusSel.addEventListener('change', () => {
+              details.classList.toggle('hidden', statusSel.value !== 'Sudah');
+            });
+            const delBtn = pc.querySelector('.del-prog');
+            if (delBtn) delBtn.addEventListener('click', () => pc.remove());
+            listEl.appendChild(pc);
+          }
+          addProgramCard(false);
+          card.querySelector('.add-prog-btn').addEventListener('click', () => addProgramCard(true));
+        }
+
         wrap.appendChild(card);
       });
     }
@@ -192,11 +347,29 @@
       errEl.classList.add('hidden');
       const answers = {};
       (surveyData.questions || []).forEach((q) => {
+        if (q.type === 'section') return;
         if (q.type === 'checkbox') {
           answers[q.id] = Array.from(surveyForm.querySelectorAll(`input[name="${CSS.escape(q.id)}"]:checked`)).map((el) => el.value);
         } else if (q.type === 'radio' || q.type === 'scale') {
           const checked = surveyForm.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);
           answers[q.id] = checked ? checked.value : '';
+        } else if (q.type === 'wilayah') {
+          const box = surveyForm.querySelector(`[data-wilayah="${CSS.escape(q.id)}"]`);
+          answers[q.id] = {
+            provinsi: box.querySelector('.w-prov').value,
+            kabupaten: box.querySelector('.w-kab').value,
+            kecamatan: box.querySelector('.w-kec').value,
+            desa: box.querySelector('.w-desa').value
+          };
+        } else if (q.type === 'program_block') {
+          const list = surveyForm.querySelector(`[data-prog="${CSS.escape(q.id)}"]`);
+          answers[q.id] = Array.from(list.querySelectorAll('.prog-card')).map((pc) => ({
+            program: pc.querySelector('.p-name').value,
+            status: pc.querySelector('.p-status').value,
+            kondisi: pc.querySelector('.p-kondisi').value.trim(),
+            manfaat: pc.querySelector('.p-manfaat').value.trim(),
+            kendala: pc.querySelector('.p-kendala').value.trim()
+          }));
         } else {
           const el = surveyForm.querySelector(`[name="${CSS.escape(q.id)}"]`);
           answers[q.id] = el ? el.value : '';

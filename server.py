@@ -124,6 +124,49 @@ def init_db():
                 "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
                 (admin_user, hash_password(admin_pass), int(time.time()))
             )
+        seed_default_survey(conn)
+
+
+def seed_default_survey(conn):
+    if conn.execute("SELECT id FROM surveys WHERE slug = 'kuesioner-desaku-maju'").fetchone():
+        return
+    programs = [
+        '1. PHC',
+        '2. Bed Dryer',
+        '3. RMU',
+        '4. Mesin Pencacah Pakan Ternak',
+        '5. Mesin Mixer Pakan Ternak',
+        '6. Mesin Pembuat Pakan Ternak',
+        '7. Mesin Pelet Ikan',
+        '8. Hammer Mils',
+        '9. Jalan Desa',
+        '10. Pelatihan Vokasi',
+        '11. Desa Wisata Budaya',
+        '12. Desa Ekspor'
+    ]
+    questions = [
+        {'id': 'b1_hdr', 'type': 'section', 'label': 'BLOK I. KETERANGAN IDENTITAS PETUGAS', 'required': False},
+        {'id': 'b1_pt', 'type': 'short', 'label': '1. Asal Perguruan Tinggi KKN', 'hint': 'Tuliskan secara lengkap asal perguruan tinggi', 'required': True},
+        {'id': 'b1_klp', 'type': 'short', 'label': '2. Nama Kelompok KKN', 'hint': 'Tuliskan kelompok KKN yang melakukan pendataan.', 'required': True},
+        {'id': 'b1_mhs', 'type': 'short', 'label': '3. Nama Mahasiswa Petugas Pendataan Lapangan', 'hint': 'Tuliskan 1 nama mahasiswa utama dari kelompok KKN yang melakukan pendataan.', 'required': True},
+        {'id': 'b1_hp', 'type': 'short', 'label': '4. Nomor Kontak HP/WA Mahasiswa', 'hint': 'Isikan kontak HP/WA mahasiswa yang dapat dihubungi', 'required': True},
+        {'id': 'b2_hdr', 'type': 'section', 'label': 'BLOK II. KETERANGAN IDENTITAS DESA/KELURAHAN', 'required': False},
+        {'id': 'b2_wilayah', 'type': 'wilayah', 'label': '1–3. Lokasi Desa/Kelurahan (Provinsi → Kabupaten/Kota → Kecamatan → Desa/Kelurahan)', 'hint': 'Pilih berurutan mulai dari Provinsi, Kabupaten/Kota, Kecamatan, hingga Desa/Kelurahan sesuai nomenklatur administrasi.', 'required': True},
+        {'id': 'b2_kades', 'type': 'short', 'label': '4. Nama Responden Kepala Desa/Lurah', 'hint': 'Responden merupakan pihak yang memberikan informasi mengenai desa.', 'required': True},
+        {'id': 'b2_hp', 'type': 'short', 'label': '5. Nomor Kontak HP/WA Responden', 'hint': 'Isikan kontak HP/WA responden yang dapat dihubungi', 'required': True},
+        {'id': 'b3_hdr', 'type': 'section', 'label': 'BLOK III. POTENSI KOMODITAS UNGGULAN DESA/KELURAHAN', 'required': False},
+        {'id': 'b3_komoditas', 'type': 'paragraph', 'label': '1. Apa saja potensi komoditas unggulan yang dimiliki desa/kelurahan?', 'hint': 'Tuliskan 3–5 komoditas atau produk unggulan secara spesifik. Contoh: padi, jagung, singkong, kopi, kakao, kelapa, sapi, kambing, ikan lele, ikan nila, keripik pisang, tapis, atau wisata alam.', 'required': True},
+        {'id': 'b3_saran', 'type': 'paragraph', 'label': '2. Apa saran untuk Pengembangan Usaha Ekonomi di desa/kelurahan?', 'hint': 'Jelaskan tentang saran untuk potensi pengembangan usaha yang meningkatkan ekonomi desa/kelurahan', 'required': True},
+        {'id': 'b4_hdr', 'type': 'section', 'label': 'BLOK IV. PROGRAM DESAKU MAJU', 'required': False},
+        {'id': 'b4_prog', 'type': 'program_block', 'label': 'Rincian Penerimaan & Pemanfaatan Program Desaku Maju', 'hint': 'Pilih jenis program, tentukan status (Sudah/Belum), lalu lengkapi kondisi, manfaat, serta kendala jika Sudah menerima. Klik "+ Tambah Program Lain" bila desa menerima lebih dari 1 program.', 'required': True, 'options': programs},
+        {'id': 'b5_hdr', 'type': 'section', 'label': 'BLOK V. CATATAN', 'required': False},
+        {'id': 'b5_catatan', 'type': 'paragraph', 'label': '1. Catatan', 'hint': 'Isikan keterangan dan informasi lain berkaitan dengan pendataan', 'required': False},
+    ]
+    now = int(time.time())
+    conn.execute(
+        "INSERT INTO surveys (id, slug, title, description, is_active, questions_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        ('srv-kkn-01', 'kuesioner-desaku-maju', 'Kuesioner Pendataan Potensi dan Program Desaku Maju', 'KKN Tematik Program Desaku Maju Gubernur Lampung', 1, json.dumps(questions, ensure_ascii=False), now, now)
+    )
 
 
 def sign_token(username: str) -> str:
@@ -264,6 +307,20 @@ class AppHandler(BaseHTTPRequestHandler):
                 ).fetchall()
             return self._send_json(200, {'files': [dict(r) for r in rows]})
 
+        if path == '/api/public/wilayah':
+            wp = BASE_DIR / 'wilayah_lampung.json'
+            if not wp.exists():
+                return self._send_json(404, {'error': 'Data wilayah tidak ditemukan'})
+            body = wp.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'public, max-age=3600')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path.startswith('/files/'):
             file_id = path.split('/files/', 1)[1].strip('/')
             with get_db() as conn:
@@ -333,7 +390,7 @@ class AppHandler(BaseHTTPRequestHandler):
                     "SELECT answers_json, submitted_at FROM responses WHERE survey_id = ? ORDER BY submitted_at ASC",
                     (sid,)
                 ).fetchall()
-            questions = json.loads(srow['questions_json'])
+            questions = [q for q in json.loads(srow['questions_json']) if q.get('type') != 'section']
             buf = io.StringIO()
             writer = csv.writer(buf)
             headers = ['Waktu Submit'] + [q.get('label', f"Q{i+1}") for i, q in enumerate(questions)]
@@ -344,8 +401,17 @@ class AppHandler(BaseHTTPRequestHandler):
                 row_vals = [ts_str]
                 for q in questions:
                     v = ans.get(q['id'], '')
-                    if isinstance(v, list):
-                        v = ', '.join(str(x) for x in v)
+                    if isinstance(v, dict):
+                        v = f"{v.get('provinsi', '')} / {v.get('kabupaten', '')} / {v.get('kecamatan', '')} / {v.get('desa', '')}"
+                    elif isinstance(v, list):
+                        if v and isinstance(v[0], dict):
+                            v = ' ; '.join(
+                                f"[{p.get('program', '')}] {p.get('status', '')}" +
+                                (f" | Kondisi: {p.get('kondisi', '')} | Manfaat: {p.get('manfaat', '')} | Kendala: {p.get('kendala', '')}" if p.get('status') == 'Sudah' else '')
+                                for p in v
+                            )
+                        else:
+                            v = ', '.join(str(x) for x in v)
                     row_vals.append(v)
                 writer.writerow(row_vals)
             csv_bytes = ('\ufeff' + buf.getvalue()).encode('utf-8')
@@ -526,10 +592,15 @@ class AppHandler(BaseHTTPRequestHandler):
                     return self._send_json(403, {'error': 'Survey sudah ditutup'})
                 questions = json.loads(srow['questions_json'])
                 for q in questions:
+                    if q.get('type') == 'section':
+                        continue
                     if q.get('required'):
                         val = answers.get(q['id'])
                         if val is None or val == '' or (isinstance(val, list) and len(val) == 0):
                             return self._send_json(400, {'error': f"Pertanyaan \"{q.get('label')}\" wajib diisi"})
+                        if q.get('type') == 'wilayah' and isinstance(val, dict):
+                            if not all(val.get(k) for k in ('provinsi', 'kabupaten', 'kecamatan', 'desa')):
+                                return self._send_json(400, {'error': 'Lokasi Provinsi, Kabupaten/Kota, Kecamatan, dan Desa/Kelurahan wajib dipilih lengkap'})
                 rid = uuid.uuid4().hex[:12]
                 conn.execute(
                     "INSERT INTO responses (id, survey_id, answers_json, submitted_at) VALUES (?, ?, ?, ?)",
